@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>WazyFlow — Customer Panel</title>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#060911;--s1:#0C1020;--s2:#111827;--card:#131825;
+  --wa:#25D366;--wa2:#128C7E;--acc:#6C63FF;--acc2:#A78BFA;
+  --gold:#F59E0B;--rose:#F43F5E;--em:#10B981;
+  --txt:#E2E8F0;--dim:#94A3B8;--mut:#4B5563;
+  --bd:#1E2535;--bd2:#252D40;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ─── AUTH SCREENS ─── */
+#auth-screen{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.al-icon{width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,var(--wa),var(--acc));
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  box-shadow:0 0 30px rgba(37,211,102,0.3)}
+.al-name{font-size:32px;font-weight:900;
+  background:linear-gradient(135deg,var(--wa),var(--acc));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.auth-card{background:var(--s1);border:1px solid var(--bd);border-radius:20px;
+  padding:28px 24px;width:100%;max-width:400px}
+.auth-tabs{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:9px;border-radius:7px;text-align:center;
+  font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;color:var(--mut)}
+.auth-tab.active{background:var(--card);color:var(--txt);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.auth-title{font-size:20px;font-weight:800;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--dim);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field-label{font-size:12px;font-weight:600;color:var(--mut);margin-bottom:6px;display:block}
+.field-input{width:100%;background:var(--bg);border:1px solid var(--bd);
+  border-radius:10px;color:var(--txt);font-size:14px;
+  font-family:'Outfit',sans-serif;padding:12px 14px;outline:none;transition:border-color 0.2s}
+.field-input:focus{border-color:var(--wa)}
+.field-input::placeholder{color:var(--mut)}
+.auth-btn{width:100%;padding:13px;border:none;border-radius:10px;
+  font-size:15px;font-weight:700;font-family:'Outfit',sans-serif;
+  cursor:pointer;transition:all 0.2s;margin-top:4px}
+.btn-wa{background:linear-gradient(135deg,var(--wa2),var(--wa));color:#fff;
+  box-shadow:0 4px 20px rgba(37,211,102,0.25)}
+.btn-wa:hover{opacity:0.9;transform:translateY(-1px)}
+.btn-wa:disabled{opacity:0.5;transform:none;cursor:not-allowed}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--mut);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--bd)}
+.btn-google{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;
+  background:var(--card);color:var(--txt);font-size:14px;font-weight:600;
+  font-family:'Outfit',sans-serif;cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-google:hover{border-color:var(--bd2);background:var(--s2)}
+.auth-err{background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);
+  border-radius:8px;padding:10px 12px;font-size:12px;color:#FC8181;
+  margin-bottom:12px;display:none}
+.auth-err.show{display:block}
+
+/* ─── SUBSCRIPTION MODAL ─── */
+#sub-screen{display:none;min-height:100vh;align-items:center;justify-content:center;
+  padding:20px;flex-direction:column}
+#sub-screen.show{display:flex}
+.sub-card{background:var(--s1);border:1px solid var(--bd);border-radius:20px;
+  padding:28px 24px;width:100%;max-width:460px}
+.sub-title{font-size:22px;font-weight:800;margin-bottom:4px}
+.sub-desc{font-size:13px;color:var(--dim);margin-bottom:24px;line-height:1.6}
+.sub-plan{background:var(--card);border:1px solid var(--bd);border-radius:14px;
+  padding:16px;margin-bottom:10px;cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;gap:14px}
+.sub-plan:hover{border-color:var(--bd2)}
+.sub-plan.selected{border-color:var(--wa);background:rgba(37,211,102,0.05)}
+.sp-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s}
+.sub-plan.selected .sp-radio{border-color:var(--wa);background:var(--wa)}
+.sub-plan.selected .sp-radio::after{content:'';width:8px;height:8px;
+  border-radius:50%;background:#fff}
+.sp-info{flex:1}
+.sp-name{font-size:14px;font-weight:700}
+.sp-price{font-size:13px;color:var(--dim)}
+.sp-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.b-free{background:rgba(16,185,129,0.15);color:var(--em)}
+.b-popular{background:rgba(37,211,102,0.15);color:var(--wa)}
+.b-best{background:rgba(108,99,255,0.15);color:var(--acc2)}
+.sub-info-box{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);
+  border-radius:10px;padding:12px;font-size:12px;color:var(--gold);
+  margin:14px 0;line-height:1.6}
+.pay-methods{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.pay-chip{background:var(--card);border:1px solid var(--bd);border-radius:8px;
+  padding:6px 12px;font-size:12px;font-weight:600;color:var(--dim)}
+
+/* ─── MAIN APP ─── */
+#app{display:none;min-height:100vh;flex-direction:column}
+#app.show{display:flex}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;height:58px;
+  background:rgba(6,9,17,0.9);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;padding:0 14px;z-index:90;gap:10px}
+.menu-btn{background:none;border:none;color:var(--txt);font-size:22px;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;cursor:pointer;transition:background 0.2s}
+.menu-btn:hover{background:var(--card)}
+.topbar-title{font-size:16px;font-weight:700;flex:1}
+.user-avatar{width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--wa),var(--acc));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0}
+.sub-chip{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;margin-right:6px}
+.sc-free{background:rgba(16,185,129,0.15);color:var(--em);border:1px solid rgba(16,185,129,0.3)}
+.sc-pro{background:rgba(37,211,102,0.15);color:var(--wa);border:1px solid rgba(37,211,102,0.3)}
+.sc-year{background:rgba(108,99,255,0.15);color:var(--acc2);border:1px solid rgba(108,99,255,0.3)}
+
+/* SIDEBAR */
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;
+  background:var(--s1);border-right:1px solid var(--bd);
+  z-index:100;display:flex;flex-direction:column;
+  transform:translateX(-100%);transition:transform 0.33s cubic-bezier(0.4,0,0.2,1)}
+#sidebar.open{transform:translateX(0)}
+.sb-top{padding:20px;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between}
+.sb-logo{display:flex;align-items:center;gap:8px}
+.sb-icon{width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--wa),var(--acc));
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+.sb-name{font-size:18px;font-weight:900;
+  background:linear-gradient(135deg,var(--wa),var(--acc));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-x{background:none;border:none;color:var(--mut);font-size:18px;cursor:pointer;padding:4px}
+.sb-user{padding:14px 16px;border-bottom:1px solid var(--bd)}
+.sb-user-name{font-size:14px;font-weight:700}
+.sb-user-email{font-size:11px;color:var(--mut)}
+.sb-user-plan{font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:20px;display:inline-block;margin-top:4px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px}
+.nav-sec{font-size:10px;font-weight:700;color:var(--mut);
+  letter-spacing:2px;text-transform:uppercase;padding:14px 8px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:9px;cursor:pointer;transition:all 0.18s;margin-bottom:2px;
+  font-size:13px;font-weight:500;color:var(--dim);border:1px solid transparent}
+.nav-item:hover{background:var(--card);color:var(--txt)}
+.nav-item.active{background:rgba(37,211,102,0.08);border-color:var(--bd2);color:var(--txt)}
+.nav-item .ni{font-size:16px}
+.sb-foot{padding:14px;border-top:1px solid var(--bd)}
+.logout-btn{width:100%;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);
+  color:#FC8181;font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;
+  padding:10px;border-radius:9px;cursor:pointer;transition:all 0.2s}
+.logout-btn:hover{background:rgba(244,63,94,0.18)}
+
+/* OVERLAY */
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);
+  backdrop-filter:blur(2px);z-index:99}
+#overlay.show{display:block}
+
+/* MAIN */
+#main{margin-top:58px;padding:18px 14px 80px;max-width:860px;
+  width:100%;margin-left:auto;margin-right:auto}
+.page{display:none;animation:fadeUp 0.28s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.page-title{font-size:20px;font-weight:800;margin-bottom:2px}
+.page-sub{font-size:13px;color:var(--mut);margin-bottom:18px}
+
+/* LOCKED OVERLAY */
+.locked-overlay{position:relative}
+.locked-blur{filter:blur(4px);pointer-events:none;user-select:none;opacity:0.4}
+.locked-badge{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:10;text-align:center;gap:10px}
+.locked-icon{font-size:40px}
+.locked-title{font-size:16px;font-weight:800}
+.locked-sub{font-size:13px;color:var(--dim);max-width:220px;line-height:1.5}
+.unlock-btn{background:linear-gradient(135deg,var(--wa2),var(--wa));
+  border:none;color:#fff;font-size:13px;font-weight:700;
+  padding:10px 22px;border-radius:10px;cursor:pointer;font-family:'Outfit',sans-serif;
+  margin-top:4px;transition:all 0.2s}
+.unlock-btn:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.stat-card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:14px;
+  transition:all 0.2s;position:relative;overflow:hidden}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--bd2)}
+.sc-icon{font-size:22px;margin-bottom:7px}
+.sc-val{font-size:24px;font-weight:800;
+  background:linear-gradient(135deg,#fff,var(--dim));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sc-label{font-size:11px;color:var(--mut);margin-top:2px}
+.sc-glow{position:absolute;bottom:-15px;right:-15px;
+  width:60px;height:60px;border-radius:50%;opacity:0.08}
+
+/* PLAN CARD */
+.plan-current{background:linear-gradient(135deg,rgba(37,211,102,0.06),rgba(108,99,255,0.06));
+  border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:16px}
+.pc-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pc-name{font-size:18px;font-weight:800}
+.pc-expires{font-size:12px;color:var(--mut)}
+.pc-progress-wrap{margin-bottom:12px}
+.pc-progress-label{display:flex;justify-content:space-between;font-size:11px;
+  color:var(--mut);margin-bottom:5px}
+.pc-progress{height:6px;background:var(--bd);border-radius:10px;overflow:hidden}
+.pc-fill{height:100%;background:linear-gradient(90deg,var(--wa2),var(--wa));
+  border-radius:10px;transition:width 0.8s ease}
+.upgrade-row{display:flex;gap:8px}
+.upgrade-btn{flex:1;padding:10px;border-radius:9px;font-size:13px;font-weight:700;
+  font-family:'Outfit',sans-serif;cursor:pointer;border:none;transition:all 0.2s}
+.ub-pro{background:linear-gradient(135deg,var(--wa2),var(--wa));color:#fff}
+.ub-year{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.ub-pro:hover,.ub-year:hover{opacity:0.9}
+
+/* ACTIVITY */
+.act-list{display:flex;flex-direction:column;gap:8px}
+.act-item{background:var(--card);border:1px solid var(--bd);border-radius:10px;
+  padding:11px 13px;display:flex;align-items:center;gap:10px}
+.ai-icon{width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ai-info{flex:1}
+.ai-title{font-size:13px;font-weight:600}
+.ai-time{font-size:11px;color:var(--mut)}
+.ai-status{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.s-sent{background:rgba(37,211,102,0.12);color:var(--wa)}
+.s-pend{background:rgba(245,158,11,0.12);color:var(--gold)}
+
+/* TEMPLATES */
+.tpl-card{background:var(--card);border:1px solid var(--bd);border-radius:13px;
+  padding:15px;margin-bottom:10px}
+.tpl-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tpl-badge{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.tb-order{background:rgba(37,211,102,0.12);color:var(--wa)}
+.tb-ship{background:rgba(108,99,255,0.12);color:var(--acc2)}
+.tb-deliver{background:rgba(245,158,11,0.12);color:var(--gold)}
+.tb-coupon{background:rgba(244,63,94,0.12);color:var(--rose)}
+.tpl-name{font-size:14px;font-weight:700;flex:1}
+.toggle{width:40px;height:22px;background:var(--bd);border-radius:20px;
+  position:relative;cursor:pointer;transition:background 0.25s;flex-shrink:0}
+.toggle.on{background:var(--wa)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;background:#fff;border-radius:50%;
+  transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1)}
+.toggle.on::after{transform:translateX(18px)}
+.tpl-preview{background:var(--bg);border:1px solid var(--bd);border-radius:8px;
+  padding:10px;font-size:12px;color:var(--dim);
+  font-family:'JetBrains Mono',monospace;line-height:1.6;margin-bottom:10px;
+  white-space:pre-wrap}
+.vtag{background:rgba(108,99,255,0.15);color:var(--acc2);
+  border-radius:3px;padding:0 3px;font-size:11px}
+.tpl-btns{display:flex;gap:7px}
+.t-btn{background:var(--s1);border:1px solid var(--bd);color:var(--dim);
+  font-size:12px;font-weight:600;padding:6px 12px;border-radius:7px;
+  cursor:pointer;transition:all 0.18s;font-family:'Outfit',sans-serif}
+.t-btn:hover{border-color:var(--wa);color:var(--wa)}
+.t-btn-p{background:linear-gradient(135deg,var(--wa2),var(--wa));border:none;color:#fff}
+.t-btn-p:hover{opacity:0.85;color:#fff}
+
+/* COUPON */
+.coupon-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cpn-card{background:var(--card);border:1px solid var(--bd);border-radius:13px;
+  padding:13px;position:relative;overflow:hidden;transition:all 0.2s}
+.cpn-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.cpn-code{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;
+  color:var(--gold);margin-bottom:4px;letter-spacing:2px}
+.cpn-val{font-size:22px;font-weight:900;
+  background:linear-gradient(135deg,var(--gold),#FCA5A5);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cpn-lbl{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.cpn-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.cpn-used{font-size:10px;color:var(--mut)}
+.cpn-status{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px}
+.cst-a{background:rgba(16,185,129,0.12);color:var(--em)}
+.cst-e{background:rgba(244,63,94,0.12);color:var(--rose)}
+.add-cpn{width:100%;background:var(--s1);border:2px dashed var(--bd);
+  border-radius:13px;padding:18px;color:var(--mut);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-cpn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* CONNECT */
+.c-hero{background:linear-gradient(135deg,rgba(37,211,102,0.07),rgba(108,99,255,0.07));
+  border:1px solid var(--bd);border-radius:16px;padding:22px;text-align:center;margin-bottom:18px}
+.c-steps{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.cs{background:var(--card);border:1px solid var(--bd);border-radius:11px;
+  padding:13px 15px;display:flex;align-items:flex-start;gap:12px}
+.cs-n{width:27px;height:27px;border-radius:50%;
+  background:linear-gradient(135deg,var(--wa2),var(--wa));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.cs-t{font-size:13px;font-weight:700;margin-bottom:2px}
+.cs-d{font-size:11px;color:var(--mut);line-height:1.5}
+.c-inp-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.c-label{font-size:11px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.c-inp{width:100%;background:var(--card);border:1px solid var(--bd);
+  border-radius:9px;color:var(--txt);font-size:13px;
+  font-family:'Outfit',sans-serif;padding:11px 13px;outline:none;transition:border-color 0.2s}
+.c-inp:focus{border-color:var(--wa)}
+.c-inp::placeholder{color:var(--mut)}
+.big-btn{width:100%;padding:13px;border:none;border-radius:11px;cursor:pointer;
+  font-size:14px;font-weight:700;font-family:'Outfit',sans-serif;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:7px}
+.bb-wa{background:linear-gradient(135deg,var(--wa2),var(--wa));color:#fff;
+  box-shadow:0 4px 18px rgba(37,211,102,0.22);margin-bottom:10px}
+.bb-wa:hover{opacity:0.9;transform:translateY(-1px)}
+.wa-connected{background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.25);
+  border-radius:11px;padding:13px 15px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.wa-dot{width:9px;height:9px;border-radius:50%;background:var(--wa);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.wa-c-label{font-size:12px;color:var(--wa);font-weight:600}
+.wa-c-num{font-size:11px;color:var(--mut)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;
+  background:rgba(6,9,17,0.95);backdrop-filter:blur(16px);
+  border-top:1px solid var(--bd);display:flex;z-index:90;
+  padding:5px 0 calc(5px + env(safe-area-inset-bottom))}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 4px;cursor:pointer;transition:all 0.18s;color:var(--mut)}
+.bn-item:hover,.bn-item.active{color:var(--wa)}
+.bn-icon{font-size:19px}
+.bn-label{font-size:9px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase}
+
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--card);border:1px solid var(--bd);border-radius:11px;
+  padding:10px 18px;font-size:13px;font-weight:600;z-index:999;white-space:nowrap;
+  transition:transform 0.33s cubic-bezier(0.34,1.56,0.64,1)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* MODAL */
+#modal-bg{display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.65);backdrop-filter:blur(3px);z-index:200;
+  align-items:flex-end;justify-content:center}
+#modal-bg.show{display:flex}
+.modal{background:var(--s1);border:1px solid var(--bd);border-radius:18px 18px 0 0;
+  width:100%;max-width:560px;padding:22px 18px;max-height:85vh;overflow-y:auto;
+  animation:slideUp 0.33s cubic-bezier(0.34,1.56,0.64,1) both}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:17px;font-weight:800}
+.modal-x{background:var(--card);border:1px solid var(--bd);color:var(--mut);
+  width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.modal-x:hover{color:var(--txt)}
+.modal-ta{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:9px;
+  color:var(--txt);font-size:12px;font-family:'JetBrains Mono',monospace;
+  padding:11px;outline:none;resize:vertical;min-height:120px;line-height:1.6}
+.modal-ta:focus{border-color:var(--wa)}
+.var-chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px}
+.vchip{background:rgba(108,99,255,0.14);border:1px solid rgba(108,99,255,0.28);
+  color:var(--acc2);font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;
+  cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all 0.18s}
+.vchip:hover{background:rgba(108,99,255,0.28)}
+
+/* UPGRADE MODAL */
+#upgrade-bg{display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.65);backdrop-filter:blur(3px);z-index:200;
+  align-items:flex-end;justify-content:center}
+#upgrade-bg.show{display:flex}
+.upgrade-modal{background:var(--s1);border:1px solid var(--bd);
+  border-radius:18px 18px 0 0;width:100%;max-width:500px;
+  padding:24px 20px;animation:slideUp 0.33s cubic-bezier(0.34,1.56,0.64,1) both}
+.um-icon{font-size:40px;text-align:center;margin-bottom:10px}
+.um-title{font-size:20px;font-weight:800;text-align:center;margin-bottom:4px}
+.um-sub{font-size:13px;color:var(--dim);text-align:center;margin-bottom:20px;line-height:1.5}
+.um-plan{background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  padding:15px;margin-bottom:10px;cursor:pointer;transition:all 0.2s}
+.um-plan:hover{border-color:var(--bd2)}
+.um-plan.sel{border-color:var(--wa);background:rgba(37,211,102,0.05)}
+.um-plan-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.um-plan-name{font-size:14px;font-weight:700}
+.um-plan-price{font-size:16px;font-weight:800;color:var(--wa)}
+.um-plan-desc{font-size:12px;color:var(--mut)}
+.um-pay-info{background:rgba(37,211,102,0.06);border:1px solid rgba(37,211,102,0.15);
+  border-radius:9px;padding:11px;font-size:12px;color:var(--dim);
+  margin:12px 0;line-height:1.6}
+</style>
+</head>
+<body>
+
+<!-- ─── AUTH ─── -->
+<div id="auth-screen">
+  <div class="auth-logo">
+    <div class="al-icon">📲</div>
+    <div class="al-name">WazyFlow</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Login</div>
+      <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="auth-title">Welcome back 👋</div>
+      <div class="auth-sub">Login to your WazyFlow account</div>
+      <div class="auth-err" id="login-err"></div>
+      <div class="field">
+        <label class="field-label">Email Address</label>
+        <input class="field-input" type="email" id="login-email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="auth-btn btn-wa" id="login-btn" onclick="doLogin()">Login →</button>
+      <div class="auth-divider">or</div>
+      <button class="btn-google" onclick="googleAuth()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <div class="auth-title">Create Account ✨</div>
+      <div class="auth-sub">Start with 1 month FREE — no card needed</div>
+      <div class="auth-err" id="reg-err"></div>
+      <div class="field">
+        <label class="field-label">Full Name</label>
+        <input class="field-input" type="text" id="reg-name" placeholder="Rahul Sharma">
+      </div>
+      <div class="field">
+        <label class="field-label">Email Address</label>
+        <input class="field-input" type="email" id="reg-email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label class="field-label">Phone Number</label>
+        <input class="field-input" type="tel" id="reg-phone" placeholder="+91 98765 43210">
+      </div>
+      <div class="field">
+        <label class="field-label">Business Name</label>
+        <input class="field-input" type="text" id="reg-biz" placeholder="My Shop India">
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" id="reg-pass" placeholder="Min 6 characters">
+      </div>
+      <button class="auth-btn btn-wa" id="reg-btn" onclick="doRegister()">Create Free Account →</button>
+      <div class="auth-divider">or</div>
+      <button class="btn-google" onclick="googleAuth()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SUBSCRIPTION SCREEN ─── -->
+<div id="sub-screen">
+  <div class="sub-card">
+    <div class="sub-title">Choose Your Plan 🚀</div>
+    <div class="sub-desc">Start with 1 month FREE. Upgrade anytime. No credit card for free trial.</div>
+
+    <div class="sub-plan selected" id="sp-free" onclick="selectPlan('free',this)">
+      <div class="sp-radio"></div>
+      <div class="sp-info">
+        <div class="sp-name">🎁 Free Trial — 1 Month</div>
+        <div class="sp-price">₹0 • All features • 500 messages</div>
+      </div>
+      <span class="sp-badge b-free">FREE</span>
+    </div>
+
+    <div class="sub-plan" id="sp-monthly" onclick="selectPlan('monthly',this)">
+      <div class="sp-radio"></div>
+      <div class="sp-info">
+        <div class="sp-name">⚡ Pro — Monthly</div>
+        <div class="sp-price">₹399/month • Unlimited messages</div>
+      </div>
+      <span class="sp-badge b-popular">POPULAR</span>
+    </div>
+
+    <div class="sub-plan" id="sp-yearly" onclick="selectPlan('yearly',this)">
+      <div class="sp-radio"></div>
+      <div class="sp-info">
+        <div class="sp-name">👑 Pro — Yearly</div>
+        <div class="sp-price">₹2,999/year • Save ₹1,789 (37% OFF)</div>
+      </div>
+      <span class="sp-badge b-best">BEST VALUE</span>
+    </div>
+
+    <div class="sub-info-box" id="sub-info-txt">
+      🎉 Start free for 30 days. After trial, choose to upgrade or lose access to pro features. No auto-charge.
+    </div>
+
+    <div class="pay-methods">
+      <div class="pay-chip">💳 UPI</div>
+      <div class="pay-chip">🏦 Net Banking</div>
+      <div class="pay-chip">📱 PhonePe</div>
+      <div class="pay-chip">💚 GPay</div>
+      <div class="pay-chip">🔵 Paytm</div>
+      <div class="pay-chip">💳 Razorpay</div>
+    </div>
+
+    <button class="auth-btn btn-wa" id="sub-btn" onclick="confirmPlan()">Continue with Free Trial →</button>
+  </div>
+</div>
+
+<!-- ─── MAIN APP ─── -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo"><div class="sb-icon">📲</div><div class="sb-name">WazyFlow</div></div>
+      <button class="sb-x" onclick="closeSB()">✕</button>
+    </div>
+    <div class="sb-user">
+      <div class="sb-user-name" id="sb-uname">—</div>
+      <div class="sb-user-email" id="sb-uemail">—</div>
+      <div class="sb-user-plan" id="sb-uplan"></div>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-sec">Main</div>
+      <div class="nav-item active" onclick="goPage('dashboard',this)"><span class="ni">🏠</span> Dashboard</div>
+      <div class="nav-item" onclick="goPage('templates',this)"><span class="ni">📝</span> Message Templates</div>
+      <div class="nav-item" onclick="goPage('automations',this)"><span class="ni">⚡</span> Automations</div>
+      <div class="nav-sec">Tools</div>
+      <div class="nav-item" onclick="goPage('coupons',this)"><span class="ni">🎟️</span> Coupons</div>
+      <div class="nav-item" onclick="goPage('connect',this)"><span class="ni">📱</span> Connect WhatsApp</div>
+      <div class="nav-sec">Account</div>
+      <div class="nav-item" onclick="goPage('billing',this)"><span class="ni">💳</span> Billing & Plan</div>
+      <div class="nav-item" onclick="goPage('settings',this)"><span class="ni">⚙️</span> Settings</div>
+    </div>
+    <div class="sb-foot">
+      <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <div id="overlay" onclick="closeSB()"></div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="menu-btn" onclick="openSB()">☰</button>
+    <div class="topbar-title" id="top-title">Dashboard</div>
+    <span class="sub-chip" id="top-plan-chip"></span>
+    <div class="user-avatar" id="user-av" onclick="goPage('billing',null)">U</div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="p-dashboard">
+      <div class="page-title">Dashboard 🏠</div>
+      <div class="page-sub" id="dash-sub">—</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="sc-glow" style="background:var(--wa)"></div><div class="sc-icon">📦</div><div class="sc-val">142</div><div class="sc-label">Orders Today</div></div>
+        <div class="stat-card"><div class="sc-glow" style="background:var(--acc)"></div><div class="sc-icon">📲</div><div class="sc-val">139</div><div class="sc-label">WA Sent</div></div>
+        <div class="stat-card"><div class="sc-glow" style="background:var(--gold)"></div><div class="sc-icon">🎟️</div><div class="sc-val">23</div><div class="sc-label">Coupons Used</div></div>
+        <div class="stat-card"><div class="sc-glow" style="background:var(--em)"></div><div class="sc-icon">✅</div><div class="sc-val">98</div><div class="sc-label">Delivered</div></div>
+      </div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">📋 Recent Activity</div>
+      <div class="act-list">
+        <div class="act-item"><div class="ai-icon" style="background:rgba(37,211,102,0.12)">📦</div><div class="ai-info"><div class="ai-title">Order #8821 — Rahul Sharma</div><div class="ai-time">2 min ago</div></div><div class="ai-status s-sent">Sent</div></div>
+        <div class="act-item"><div class="ai-icon" style="background:rgba(108,99,255,0.12)">🚚</div><div class="ai-info"><div class="ai-title">Order #8819 — Priya Mehta</div><div class="ai-time">15 min ago • Shipped</div></div><div class="ai-status s-sent">Sent</div></div>
+        <div class="act-item"><div class="ai-icon" style="background:rgba(245,158,11,0.12)">🎁</div><div class="ai-info"><div class="ai-title">Order #8815 — Bonus Sent</div><div class="ai-time">1 hr ago</div></div><div class="ai-status s-pend">Processing</div></div>
+      </div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <div class="page" id="p-templates">
+      <div class="page-title">Message Templates 📝</div>
+      <div class="page-sub">Customize your WhatsApp messages</div>
+      <div id="tpl-locked-wrap">
+        <div class="tpl-card">
+          <div class="tpl-hdr"><span class="tpl-badge tb-order">Order</span><span class="tpl-name">Order Confirmed</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="tpl-preview">🎉 Hello <span class="vtag">{{name}}</span>! Order <span class="vtag">{{order_id}}</span> confirmed ✅
+📦 Product: <span class="vtag">{{product}}</span>
+💰 Amount: <span class="vtag">{{amount}}</span></div>
+          <div class="tpl-btns"><button class="t-btn" onclick="openEditModal('order')">✏️ Edit</button><button class="t-btn t-btn-p" onclick="showToast('📲 Test sent!')">▶ Test</button></div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-hdr"><span class="tpl-badge tb-ship">Ship</span><span class="tpl-name">Shipped</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="tpl-preview">🚚 Hi <span class="vtag">{{name}}</span>! Your order is on the way!
+🔍 Tracking: <span class="vtag">{{tracking_id}}</span>
+📅 ETA: <span class="vtag">{{eta}}</span></div>
+          <div class="tpl-btns"><button class="t-btn" onclick="openEditModal('ship')">✏️ Edit</button><button class="t-btn t-btn-p" onclick="showToast('📲 Test sent!')">▶ Test</button></div>
+        </div>
+        <div id="tpl-locked-section">
+          <div class="tpl-card locked-blur">
+            <div class="tpl-hdr"><span class="tpl-badge tb-deliver">Deliver</span><span class="tpl-name">Delivered</span><div class="toggle on"></div></div>
+            <div class="tpl-preview">🎉 Delivered! Bonus code: SAVE20</div>
+            <div class="tpl-btns"><button class="t-btn">✏️ Edit</button></div>
+          </div>
+          <div class="locked-badge" id="tpl-lock-badge" style="margin-top:-110px;position:relative;margin-bottom:10px">
+            <div class="locked-icon">🔒</div>
+            <div class="locked-title">Pro Feature</div>
+            <div class="locked-sub">Upgrade to unlock all templates</div>
+            <button class="unlock-btn" onclick="openUpgradeModal()">Upgrade Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTOMATIONS -->
+    <div class="page" id="p-automations">
+      <div class="page-title">Automations ⚡</div>
+      <div class="page-sub">Auto-send on order, shipping, delivery</div>
+      <div id="auto-content">
+        <!-- Filled by JS based on subscription -->
+      </div>
+    </div>
+
+    <!-- COUPONS -->
+    <div class="page" id="p-coupons">
+      <div class="page-title">Coupons 🎟️</div>
+      <div class="page-sub">Manage discount codes</div>
+      <div id="coupon-content">
+        <div class="coupon-grid">
+          <div class="cpn-card"><div class="cpn-code">SAVE20</div><div class="cpn-val">20%</div><div class="cpn-lbl">Discount</div><div class="cpn-row"><div class="cpn-used">45/100 used</div><div class="cpn-status cst-a">Active</div></div></div>
+          <div class="cpn-card" id="cpn-lock-card" style="position:relative">
+            <div class="locked-blur"><div class="cpn-code">???</div><div class="cpn-val">??%</div><div class="cpn-lbl">Locked</div></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px">
+              <div style="font-size:20px">🔒</div>
+              <button class="unlock-btn" style="font-size:11px;padding:6px 12px" onclick="openUpgradeModal()">Upgrade</button>
+            </div>
+          </div>
+        </div>
+        <div class="add-cpn" id="add-cpn-btn" onclick="tryAddCoupon()">+ Create New Coupon</div>
+      </div>
+    </div>
+
+    <!-- CONNECT WA -->
+    <div class="page" id="p-connect">
+      <div class="c-hero">
+        <div style="font-size:44px;margin-bottom:8px">📲</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:4px">Connect WhatsApp</div>
+        <div style="font-size:13px;color:var(--dim);line-height:1.5">Use Meta Business API to send real WhatsApp messages. Free 1000 msg/month on Meta.</div>
+      </div>
+      <div id="wa-status-box" style="display:none" class="wa-connected">
+        <div class="wa-dot"></div>
+        <div><div class="wa-c-label">WhatsApp Connected ✅</div><div class="wa-c-num" id="wa-num-display">—</div></div>
+      </div>
+      <div class="c-steps">
+        <div class="cs"><div class="cs-n">1</div><div><div class="cs-t">Get Meta API Access</div><div class="cs-d">Go to developers.facebook.com → Create App → Add WhatsApp. Free 1000 msg/month.</div></div></div>
+        <div class="cs"><div class="cs-n">2</div><div><div class="cs-t">Copy Phone Number ID</div><div class="cs-d">From Meta WhatsApp Business dashboard, copy your Phone Number ID.</div></div></div>
+        <div class="cs"><div class="cs-n">3</div><div><div class="cs-t">Paste Details Below</div><div class="cs-d">Enter your Phone ID and permanent Access Token. We store it securely.</div></div></div>
+      </div>
+      <div class="c-inp-wrap">
+        <div><div class="c-label">Phone Number ID</div><input class="c-inp" type="text" id="wa-phone-id" placeholder="123456789012345"></div>
+        <div><div class="c-label">Access Token</div><input class="c-inp" type="password" id="wa-token" placeholder="EAAxxxxx..."></div>
+        <div><div class="c-label">Your WhatsApp Number (with +91)</div><input class="c-inp" type="text" id="wa-number" placeholder="+91 98765 43210"></div>
+      </div>
+      <button class="big-btn bb-wa" onclick="saveWAConfig()">📲 Save & Connect WhatsApp</button>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="p-billing">
+      <div class="page-title">Billing & Plan 💳</div>
+      <div class="page-sub">Your current subscription</div>
+      <div class="plan-current">
+        <div class="pc-row">
+          <div>
+            <div class="pc-name" id="bill-plan-name">—</div>
+            <div class="pc-expires" id="bill-expires">—</div>
+          </div>
+          <span class="sub-chip" id="bill-chip"></span>
+        </div>
+        <div class="pc-progress-wrap">
+          <div class="pc-progress-label"><span>Trial used</span><span id="bill-days-left">— days left</span></div>
+          <div class="pc-progress"><div class="pc-fill" id="bill-progress" style="width:0%"></div></div>
+        </div>
+        <div class="upgrade-row">
+          <button class="upgrade-btn ub-pro" onclick="openUpgradeModal()">⚡ Go Pro ₹399/mo</button>
+          <button class="upgrade-btn ub-year" onclick="openUpgradeModal()">👑 Yearly ₹2,999</button>
+        </div>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">Payment History</div>
+      <div style="background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:20px;text-align:center;color:var(--mut);font-size:13px">
+        No payments yet. You're on free trial! 🎉
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="p-settings">
+      <div class="page-title">Settings ⚙️</div>
+      <div class="page-sub">Your preferences</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:14px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:18px">🌙</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Do Not Disturb</div><div style="font-size:11px;color:var(--mut)">No messages 10 PM – 8 AM</div></div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:14px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:18px">🔔</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Failure Alerts</div><div style="font-size:11px;color:var(--mut)">Alert if WA message fails</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:14px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:18px">😊</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Message Emojis</div><div style="font-size:11px;color:var(--mut)">Use emojis in WA messages</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <button class="logout-btn" onclick="doLogout()">🚪 Logout from WazyFlow</button>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="bn-item active" onclick="goPage('dashboard',null);bnActive(this)"><div class="bn-icon">🏠</div><div class="bn-label">Home</div></div>
+    <div class="bn-item" onclick="goPage('templates',null);bnActive(this)"><div class="bn-icon">📝</div><div class="bn-label">Templates</div></div>
+    <div class="bn-item" onclick="goPage('coupons',null);bnActive(this)"><div class="bn-icon">🎟️</div><div class="bn-label">Coupons</div></div>
+    <div class="bn-item" onclick="goPage('connect',null);bnActive(this)"><div class="bn-icon">📱</div><div class="bn-label">Connect</div></div>
+    <div class="bn-item" onclick="goPage('billing',null);bnActive(this)"><div class="bn-icon">💳</div><div class="bn-label">Plan</div></div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- EDIT MODAL -->
+<div id="modal-bg">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-t">Edit Template</div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div style="font-size:11px;color:var(--mut);margin-bottom:6px">Tap to insert variable:</div>
+    <div class="var-chips">
+      <span class="vchip" onclick="insVar('{{name}}')">{{name}}</span>
+      <span class="vchip" onclick="insVar('{{order_id}}')">{{order_id}}</span>
+      <span class="vchip" onclick="insVar('{{product}}')">{{product}}</span>
+      <span class="vchip" onclick="insVar('{{amount}}')">{{amount}}</span>
+      <span class="vchip" onclick="insVar('{{tracking_id}}')">{{tracking_id}}</span>
+      <span class="vchip" onclick="insVar('{{coupon_code}}')">{{coupon_code}}</span>
+      <span class="vchip" onclick="insVar('{{discount}}')">{{discount}}</span>
+      <span class="vchip" onclick="insVar('{{eta}}')">{{eta}}</span>
+    </div>
+    <div style="font-size:11px;color:var(--mut);margin-bottom:6px">Message:</div>
+    <textarea class="modal-ta" id="modal-ta" rows="7"></textarea>
+    <button class="auth-btn btn-wa" style="margin-top:12px" onclick="saveModal()">💾 Save Template</button>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL -->
+<div id="upgrade-bg">
+  <div class="upgrade-modal">
+    <div class="um-icon">🔓</div>
+    <div class="um-title">Unlock All Features</div>
+    <div class="um-sub">Your free trial has limited features. Upgrade to Pro for unlimited everything.</div>
+    <div class="um-plan sel" id="um-monthly" onclick="selUpgPlan('monthly',this)">
+      <div class="um-plan-hdr"><span class="um-plan-name">⚡ Pro Monthly</span><span class="um-plan-price">₹399</span></div>
+      <div class="um-plan-desc">Per month • Cancel anytime</div>
+    </div>
+    <div class="um-plan" id="um-yearly" onclick="selUpgPlan('yearly',this)">
+      <div class="um-plan-hdr"><span class="um-plan-name">👑 Pro Yearly</span><span class="um-plan-price">₹2,999</span></div>
+      <div class="um-plan-desc">Per year • Save ₹1,789 (37% OFF)</div>
+    </div>
+    <div class="um-pay-info">
+      💳 Payment via UPI / Razorpay. After payment confirmation, your account upgrades instantly. Contact: pay@wazyflow.app
+    </div>
+    <button class="auth-btn btn-wa" onclick="goToPay()">Proceed to Payment →</button>
+    <button onclick="document.getElementById('upgrade-bg').classList.remove('show')" style="width:100%;background:none;border:none;color:var(--mut);font-size:13px;padding:12px;cursor:pointer;margin-top:8px;font-family:'Outfit',sans-serif">Maybe later</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── FIREBASE CONFIG ───
+// 🔴 IMPORTANT: Replace with YOUR Firebase project config
+// Get from: console.firebase.google.com → Project Settings → Your apps → Firebase SDK snippet
+const firebaseConfig = {
+  apiKey: "AIzaSyDEMO_REPLACE_WITH_YOUR_KEY",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project-id",
+  storageBucket: "your-project.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+};
+
+// Try to init Firebase
+let db, auth, firebaseReady = false;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  auth = firebase.auth();
+  firebaseReady = true;
+} catch(e) {
+  console.warn('Firebase not configured. Running in demo mode.');
+}
+
+// ─── STATE ───
+let currentUser = null;
+let userPlan = 'free'; // free | monthly | yearly
+let userDoc = {};
+let selectedSubPlan = 'free';
+let editingTpl = '';
+const tplData = {
+  order: '🎉 Hello {{name}}! Your order {{order_id}} is confirmed ✅\n\n📦 Product: {{product}}\n💰 Amount: {{amount}}\n\nThank you! 🛍️',
+  ship: '🚚 Hi {{name}}! Your order is on the way!\n\n📦 Order: {{order_id}}\n🔍 Tracking: {{tracking_id}}\n📅 ETA: {{eta}}'
+};
+
+// ─── AUTH TABS ───
+function switchTab(t){
+  document.getElementById('form-login').style.display = t==='login'?'block':'none';
+  document.getElementById('form-register').style.display = t==='register'?'block':'none';
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-register').classList.toggle('active',t==='register');
+}
+
+// ─── REGISTER ───
+async function doRegister(){
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const biz = document.getElementById('reg-biz').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const errEl = document.getElementById('reg-err');
+  errEl.classList.remove('show');
+  if(!name||!email||!pass){errEl.textContent='Please fill all required fields';errEl.classList.add('show');return;}
+  if(pass.length<6){errEl.textContent='Password must be at least 6 characters';errEl.classList.add('show');return;}
+  const btn = document.getElementById('reg-btn');
+  btn.disabled=true; btn.textContent='Creating account...';
+  if(!firebaseReady){demoLogin(name,email,biz);btn.disabled=false;btn.textContent='Create Free Account →';return;}
+  try{
+    const cred = await auth.createUserWithEmailAndPassword(email,pass);
+    const uid = cred.user.uid;
+    const freeEnd = new Date(); freeEnd.setDate(freeEnd.getDate()+30);
+    await db.collection('users').doc(uid).set({
+      name,email,phone,businessName:biz,
+      plan:'free',planStart:new Date(),planEnd:freeEnd,
+      role:'customer',msgSent:0,createdAt:new Date()
+    });
+    await cred.user.updateProfile({displayName:name});
+    showSubScreen();
+  }catch(e){
+    errEl.textContent = e.message.replace('Firebase:','').replace(/\(.*\)/,'').trim();
+    errEl.classList.add('show');
+  }
+  btn.disabled=false; btn.textContent='Create Free Account →';
+}
+
+// ─── LOGIN ───
+async function doLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.classList.remove('show');
+  if(!email||!pass){errEl.textContent='Enter email and password';errEl.classList.add('show');return;}
+  const btn = document.getElementById('login-btn');
+  btn.disabled=true; btn.textContent='Logging in...';
+  if(!firebaseReady){demoLogin('Demo User',email,'My Shop');btn.disabled=false;btn.textContent='Login →';return;}
+  try{
+    await auth.signInWithEmailAndPassword(email,pass);
+  }catch(e){
+    errEl.textContent = 'Wrong email or password. Try again.';
+    errEl.classList.add('show');
+  }
+  btn.disabled=false; btn.textContent='Login →';
+}
+
+// ─── GOOGLE AUTH ───
+async function googleAuth(){
+  if(!firebaseReady){demoLogin('Google User','google@demo.com','My Shop');return;}
+  try{
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const cred = await auth.signInWithPopup(provider);
+    const uid = cred.user.uid;
+    const snap = await db.collection('users').doc(uid).get();
+    if(!snap.exists){
+      const freeEnd = new Date(); freeEnd.setDate(freeEnd.getDate()+30);
+      await db.collection('users').doc(uid).set({
+        name:cred.user.displayName||'User',
+        email:cred.user.email,phone:'',businessName:'My Business',
+        plan:'free',planStart:new Date(),planEnd:freeEnd,
+        role:'customer',msgSent:0,createdAt:new Date()
+      });
+      showSubScreen();
+    }
+  }catch(e){showToast('❌ '+e.message);}
+}
+
+// ─── FIREBASE AUTH STATE ───
+if(firebaseReady){
+  auth.onAuthStateChanged(async user=>{
+    if(user){
+      currentUser = user;
+      const snap = await db.collection('users').doc(user.uid).get();
+      if(snap.exists){
+        userDoc = snap.data();
+        userPlan = userDoc.plan||'free';
+        if(!userDoc.planSelected) showSubScreen();
+        else loadApp();
+      }
+    }
+  });
+}
+
+// ─── DEMO MODE (no Firebase) ───
+function demoLogin(name,email,biz){
+  currentUser = {uid:'demo',displayName:name,email};
+  userDoc = {name,email,businessName:biz,plan:'free',
+    planEnd:new Date(Date.now()+30*86400000),planSelected:false,msgSent:0};
+  userPlan='free';
+  showSubScreen();
+}
+
+// ─── SUBSCRIPTION SCREEN ───
+function showSubScreen(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('sub-screen').classList.add('show');
+}
+
+function selectPlan(p,el){
+  selectedSubPlan=p;
+  document.querySelectorAll('.sub-plan').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  const btn=document.getElementById('sub-btn');
+  const info=document.getElementById('sub-info-txt');
+  if(p==='free'){
+    btn.textContent='Continue with Free Trial →';
+    info.textContent='🎉 Start free for 30 days. After trial, choose to upgrade or lose pro access. No auto-charge.';
+  }else if(p==='monthly'){
+    btn.textContent='Pay ₹399 & Get Pro →';
+    info.textContent='💳 Pay ₹399 via UPI/Razorpay. After confirmation, account upgrades instantly. Contact: pay@wazyflow.app';
+  }else{
+    btn.textContent='Pay ₹2,999 & Save 37% →';
+    info.textContent='💰 Best value! Pay ₹2,999 once for full year. Save ₹1,789 vs monthly. Contact: pay@wazyflow.app';
+  }
+}
+
+async function confirmPlan(){
+  userDoc.plan = selectedSubPlan==='free'?'free':selectedSubPlan;
+  userDoc.planSelected = true;
+  if(firebaseReady && currentUser?.uid && currentUser.uid!=='demo'){
+    await db.collection('users').doc(currentUser.uid).update({plan:userDoc.plan,planSelected:true});
+  }
+  document.getElementById('sub-screen').classList.remove('show');
+  userPlan = userDoc.plan;
+  loadApp();
+  if(selectedSubPlan!=='free') showToast('💳 Please complete payment at pay@wazyflow.app');
+  else showToast('🎉 Free trial started! Enjoy 30 days free.');
+}
+
+// ─── LOAD APP ───
+function loadApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('sub-screen').classList.remove('show');
+  document.getElementById('app').classList.add('show');
+  const name = userDoc.name||currentUser?.displayName||'User';
+  const email = userDoc.email||currentUser?.email||'';
+  document.getElementById('sb-uname').textContent = name;
+  document.getElementById('sb-uemail').textContent = email;
+  document.getElementById('user-av').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('dash-sub').textContent = `Welcome back, ${name.split(' ')[0]}! 👋`;
+  updatePlanUI();
+  updateAutoPage();
+  updateBillingPage();
+  loadWAStatus();
+}
+
+function updatePlanUI(){
+  const plan = userPlan;
+  const labels = {free:'🎁 Free Trial',monthly:'⚡ Pro Monthly',yearly:'👑 Pro Yearly'};
+  const classes = {free:'sc-free',monthly:'sc-pro',yearly:'sc-year'};
+  const chip = document.getElementById('top-plan-chip');
+  chip.textContent = labels[plan]||'Free';
+  chip.className = 'sub-chip '+(classes[plan]||'sc-free');
+  const sbPlan = document.getElementById('sb-uplan');
+  sbPlan.textContent = labels[plan];
+  sbPlan.className = 'sb-user-plan '+(classes[plan]||'sc-free');
+  // Lock/unlock features
+  const lockBadge = document.getElementById('tpl-lock-badge');
+  const cpnLock = document.getElementById('cpn-lock-card');
+  if(plan!=='free'){
+    if(lockBadge) lockBadge.style.display='none';
+    document.querySelectorAll('.locked-blur').forEach(el=>el.classList.remove('locked-blur'));
+    if(cpnLock) cpnLock.style.display='none';
+  }
+}
+
+function updateAutoPage(){
+  const isPro = userPlan!=='free';
+  const c = document.getElementById('auto-content');
+  const autos = [
+    {icon:'📦',color:'rgba(37,211,102,0.1)',name:'Order Placed',desc:'Instant WA on order'},
+    {icon:'🚚',color:'rgba(108,99,255,0.1)',name:'Shipping Update',desc:'Auto tracking WA'},
+    {icon:'🎁',color:'rgba(245,158,11,0.1)',name:'Delivery + Bonus',desc:'Delivery + coupon WA'},
+    {icon:'🎟️',color:'rgba(244,63,94,0.1)',name:'Coupon Expiry',desc:'24h expiry reminder',pro:true}
+  ];
+  c.innerHTML = autos.map((a,i)=>{
+    const locked = a.pro && !isPro;
+    return `<div style="background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:15px;margin-bottom:9px;${locked?'opacity:0.5':''}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:40px;height:40px;border-radius:11px;background:${a.color};display:flex;align-items:center;justify-content:center;font-size:20px">${a.icon}</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:700">${a.name}</div><div style="font-size:11px;color:var(--mut)">${a.desc}</div></div>
+        ${locked?`<button onclick="openUpgradeModal()" style="background:var(--s1);border:1px solid var(--bd);color:var(--mut);font-size:11px;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:'Outfit',sans-serif">🔒 Pro</button>`:
+        `<div class="toggle on" onclick="this.classList.toggle('on')"></div>`}
+      </div>
+      ${!locked?`<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+        <span style="background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:4px 8px;font-size:10px;color:var(--dim);display:flex;align-items:center;gap:4px">${a.icon} ${a.name}</span>
+        <span style="color:var(--mut);font-size:12px">→</span>
+        <span style="background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:4px 8px;font-size:10px;color:var(--dim)">⚡ WazyFlow</span>
+        <span style="color:var(--mut);font-size:12px">→</span>
+        <span style="background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:4px 8px;font-size:10px;color:var(--dim)">📲 WA Sent</span>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function updateBillingPage(){
+  const plan = userPlan;
+  const names = {free:'🎁 Free Trial (1 Month)',monthly:'⚡ Pro Monthly',yearly:'👑 Pro Yearly'};
+  document.getElementById('bill-plan-name').textContent = names[plan]||'Free Trial';
+  const end = userDoc.planEnd?.toDate ? userDoc.planEnd.toDate() : (userDoc.planEnd ? new Date(userDoc.planEnd) : new Date(Date.now()+30*86400000));
+  const daysLeft = Math.max(0, Math.ceil((end-Date.now())/86400000));
+  const total = plan==='free'?30:(plan==='monthly'?30:365);
+  const used = total-daysLeft;
+  const pct = Math.min(100, Math.round(used/total*100));
+  document.getElementById('bill-expires').textContent = `Expires: ${end.toLocaleDateString('en-IN')}`;
+  document.getElementById('bill-days-left').textContent = `${daysLeft} days left`;
+  document.getElementById('bill-progress').style.width = pct+'%';
+  const chip = document.getElementById('bill-chip');
+  const classes = {free:'sc-free',monthly:'sc-pro',yearly:'sc-year'};
+  chip.textContent = names[plan];
+  chip.className = 'sub-chip '+(classes[plan]||'sc-free');
+}
+
+// ─── WA CONFIG ───
+async function saveWAConfig(){
+  const pid = document.getElementById('wa-phone-id').value.trim();
+  const tok = document.getElementById('wa-token').value.trim();
+  const num = document.getElementById('wa-number').value.trim();
+  if(!pid||!tok){showToast('⚠️ Fill all fields');return;}
+  if(firebaseReady && currentUser?.uid && currentUser.uid!=='demo'){
+    await db.collection('users').doc(currentUser.uid).update({waPhoneId:pid,waNumber:num,waConnected:true});
+  }
+  document.getElementById('wa-status-box').style.display='flex';
+  document.getElementById('wa-num-display').textContent = num;
+  showToast('✅ WhatsApp Connected!');
+}
+
+async function loadWAStatus(){
+  if(userDoc.waConnected){
+    document.getElementById('wa-status-box').style.display='flex';
+    document.getElementById('wa-num-display').textContent = userDoc.waNumber||'Connected';
+  }
+}
+
+// ─── COUPON ───
+function tryAddCoupon(){
+  if(userPlan==='free'){openUpgradeModal();return;}
+  showToast('🎟️ Coupon creator — coming in full version');
+}
+
+// ─── NAVIGATION ───
+const pageTitles = {dashboard:'Dashboard 🏠',templates:'Templates 📝',automations:'Automations ⚡',coupons:'Coupons 🎟️',connect:'Connect WhatsApp 📱',billing:'Billing & Plan 💳',settings:'Settings ⚙️'};
+function goPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById('p-'+id);
+  if(t)t.classList.add('active');
+  document.getElementById('top-title').textContent=pageTitles[id]||id;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl)navEl.classList.add('active');
+  closeSB();
+  window.scrollTo(0,0);
+}
+
+function bnActive(el){
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── SIDEBAR ───
+function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show')}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
+
+// ─── LOGOUT ───
+function doLogout(){
+  if(firebaseReady) auth.signOut();
+  currentUser=null; userDoc={}; userPlan='free';
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('auth-screen').style.display='flex';
+  showToast('👋 Logged out');
+}
+
+// ─── EDIT MODAL ───
+function openEditModal(type){
+  editingTpl=type;
+  document.getElementById('modal-t').textContent = '✏️ Edit '+type.charAt(0).toUpperCase()+type.slice(1)+' Template';
+  document.getElementById('modal-ta').value = tplData[type]||'';
+  document.getElementById('modal-bg').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-bg').classList.remove('show')}
+function insVar(v){const ta=document.getElementById('modal-ta');const p=ta.selectionStart;ta.value=ta.value.slice(0,p)+v+ta.value.slice(ta.selectionEnd);ta.focus();ta.selectionStart=ta.selectionEnd=p+v.length}
+function saveModal(){tplData[editingTpl]=document.getElementById('modal-ta').value;closeModal();showToast('✅ Template saved!')}
+document.getElementById('modal-bg').addEventListener('click',e=>{if(e.target===document.getElementById('modal-bg'))closeModal()});
+
+// ─── UPGRADE MODAL ───
+let upgPlan='monthly';
+function openUpgradeModal(){document.getElementById('upgrade-bg').classList.add('show')}
+function selUpgPlan(p,el){
+  upgPlan=p;
+  document.querySelectorAll('.um-plan').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function goToPay(){
+  document.getElementById('upgrade-bg').classList.remove('show');
+  const price = upgPlan==='monthly'?'₹399':'₹2,999';
+  showToast(`💳 Pay ${price} to pay@wazyflow.app via UPI`);
+  setTimeout(()=>showToast('📧 After payment, email receipt to activate@wazyflow.app'),3000);
+}
+document.getElementById('upgrade-bg').addEventListener('click',e=>{if(e.target===document.getElementById('upgrade-bg'))document.getElementById('upgrade-bg').classList.remove('show')});
+
+// ─── TOAST ───
+let tt;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WazyFlow Admin — Control Panel</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#04060E;--s1:#080D1A;--s2:#0D1223;--card:#0F1520;
+  --red:#EF4444;--gold:#F59E0B;--em:#10B981;--acc:#6C63FF;--acc2:#A78BFA;
+  --txt:#E2E8F0;--dim:#94A3B8;--mut:#4B5563;
+  --bd:#1A2030;--bd2:#22304A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh}
+
+/* AUTH */
+#auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.admin-logo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.a-icon{width:48px;height:48px;border-radius:12px;
+  background:linear-gradient(135deg,#EF4444,#F59E0B);
+  display:flex;align-items:center;justify-content:center;font-size:24px}
+.a-name{font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,#EF4444,#F59E0B);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.admin-tag{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--mut);
+  text-transform:uppercase;margin-bottom:28px}
+.auth-card{background:var(--s1);border:1px solid var(--bd);border-radius:18px;
+  padding:26px 22px;width:100%;max-width:380px}
+.auth-title{font-size:18px;font-weight:800;margin-bottom:3px}
+.auth-sub{font-size:12px;color:var(--mut);margin-bottom:18px}
+.field{margin-bottom:12px}
+.fl{font-size:11px;font-weight:600;color:var(--mut);margin-bottom:5px;display:block}
+.fi{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:9px;
+  color:var(--txt);font-size:13px;font-family:'Outfit',sans-serif;
+  padding:11px 13px;outline:none;transition:border-color 0.2s}
+.fi:focus{border-color:var(--red)}
+.fi::placeholder{color:var(--mut)}
+.auth-btn{width:100%;padding:12px;border:none;border-radius:9px;
+  font-size:14px;font-weight:700;font-family:'Outfit',sans-serif;
+  cursor:pointer;transition:all 0.2s;margin-top:4px}
+.btn-admin{background:linear-gradient(135deg,#991B1B,#EF4444);color:#fff}
+.btn-admin:hover{opacity:0.9;transform:translateY(-1px)}
+.auth-err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);
+  border-radius:7px;padding:9px 11px;font-size:12px;color:#FC8181;margin-bottom:11px;display:none}
+.auth-err.show{display:block}
+.admin-note{font-size:11px;color:var(--mut);text-align:center;margin-top:14px;line-height:1.5}
+
+/* APP */
+#app{display:none}
+#app.show{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:230px;background:var(--s1);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:50}
+.sb-top{padding:18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.sb-ico{width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,#EF4444,#F59E0B);
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.sb-nm{font-size:17px;font-weight:900;
+  background:linear-gradient(135deg,#EF4444,#F59E0B);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-sub{font-size:9px;font-weight:700;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;padding:0 18px 12px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 8px}
+.nav-s{font-size:9px;font-weight:700;color:var(--mut);letter-spacing:2px;text-transform:uppercase;padding:12px 8px 4px}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;
+  cursor:pointer;transition:all 0.18s;margin-bottom:1px;
+  font-size:13px;font-weight:500;color:var(--dim);border:1px solid transparent}
+.ni:hover{background:var(--card);color:var(--txt)}
+.ni.active{background:rgba(239,68,68,0.08);border-color:var(--bd2);color:var(--txt)}
+.ni .icon{font-size:15px}
+.nb{background:var(--red);color:#fff;font-size:9px;font-weight:700;
+  padding:1px 6px;border-radius:20px;margin-left:auto}
+.sb-foot{padding:12px;border-top:1px solid var(--bd)}
+.logout-btn{width:100%;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);
+  color:#FC8181;font-size:12px;font-weight:600;font-family:'Outfit',sans-serif;
+  padding:9px;border-radius:8px;cursor:pointer;transition:all 0.2s}
+.logout-btn:hover{background:rgba(239,68,68,0.15)}
+
+/* MAIN */
+.main-area{margin-left:230px;flex:1;padding:22px 20px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.tb-title{font-size:20px;font-weight:800}
+.tb-right{display:flex;align-items:center;gap:10px}
+.admin-badge{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);
+  color:var(--red);font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px}
+.tb-admin-info{font-size:12px;color:var(--mut)}
+
+/* PAGES */
+.page{display:none;animation:fadeUp 0.25s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:16px;
+  position:relative;overflow:hidden;transition:all 0.2s}
+.st:hover{border-color:var(--bd2);transform:translateY(-2px)}
+.st-icon{font-size:22px;margin-bottom:8px}
+.st-val{font-size:26px;font-weight:800;
+  background:linear-gradient(135deg,#fff,var(--dim));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.st-label{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.st-ch{font-size:10px;font-weight:600;margin-top:5px}
+.ch-up{color:var(--em)} .ch-dn{color:var(--red)}
+.st-glow{position:absolute;bottom:-15px;right:-15px;
+  width:55px;height:55px;border-radius:50%;opacity:0.08}
+
+/* TABLE */
+.table-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.tc-head{padding:14px 16px;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between}
+.tc-title{font-size:14px;font-weight:700}
+.tc-search{background:var(--s1);border:1px solid var(--bd);border-radius:7px;
+  color:var(--txt);font-size:12px;font-family:'Outfit',sans-serif;
+  padding:7px 10px;outline:none;width:180px}
+.tc-search:focus{border-color:var(--red)}
+.tc-search::placeholder{color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;
+  color:var(--mut);text-transform:uppercase;letter-spacing:1px;
+  border-bottom:1px solid var(--bd);background:var(--s1)}
+td{padding:11px 14px;font-size:12px;border-bottom:1px solid rgba(30,37,53,0.5)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.plan-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px}
+.pb-free{background:rgba(16,185,129,0.12);color:var(--em)}
+.pb-monthly{background:rgba(37,211,102,0.12);color:#25D366}
+.pb-yearly{background:rgba(108,99,255,0.12);color:var(--acc2)}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot-active{background:var(--em)}
+.dot-trial{background:var(--gold)}
+.dot-expired{background:var(--red)}
+.action-btns{display:flex;gap:5px}
+.a-btn{background:var(--s1);border:1px solid var(--bd);color:var(--dim);
+  font-size:10px;font-weight:600;padding:4px 8px;border-radius:5px;
+  cursor:pointer;transition:all 0.18s;font-family:'Outfit',sans-serif}
+.a-btn:hover{border-color:var(--bd2);color:var(--txt)}
+.a-btn-red{color:var(--red);border-color:rgba(239,68,68,0.25)}
+.a-btn-red:hover{background:rgba(239,68,68,0.1)}
+.a-btn-green{color:var(--em);border-color:rgba(16,185,129,0.25)}
+.a-btn-green:hover{background:rgba(16,185,129,0.1)}
+
+/* SECTION TITLE */
+.sec-t{font-size:13px;font-weight:700;color:var(--mut);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+
+/* REVENUE */
+.rev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.rev-card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:16px}
+.rc-val{font-size:28px;font-weight:900;
+  background:linear-gradient(135deg,var(--gold),#FCA5A5);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:3px}
+.rc-label{font-size:11px;color:var(--mut)}
+.rc-sub{font-size:12px;color:var(--em);margin-top:5px}
+
+/* CHART (simple bars) */
+.bar-chart{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:18px;margin-bottom:16px}
+.bc-title{font-size:13px;font-weight:700;margin-bottom:14px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:100px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:5px 5px 0 0;transition:height 0.5s ease;min-height:4px}
+.bar-label{font-size:9px;color:var(--mut)}
+.bar-val{font-size:9px;font-weight:700;color:var(--dim)}
+
+/* USER DETAIL MODAL */
+#user-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);
+  backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
+#user-modal.show{display:flex}
+.um{background:var(--s1);border:1px solid var(--bd);border-radius:16px;
+  width:100%;max-width:480px;padding:22px;max-height:85vh;overflow-y:auto}
+.um-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.um-title{font-size:17px;font-weight:800}
+.um-x{background:var(--card);border:1px solid var(--bd);color:var(--mut);
+  width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center}
+.um-field{background:var(--card);border:1px solid var(--bd);border-radius:9px;
+  padding:12px;margin-bottom:8px}
+.umf-label{font-size:10px;color:var(--mut);margin-bottom:2px}
+.umf-val{font-size:14px;font-weight:600}
+.plan-select{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:9px;
+  color:var(--txt);font-size:13px;font-family:'Outfit',sans-serif;
+  padding:10px;outline:none;margin-top:10px;margin-bottom:10px}
+.plan-select:focus{border-color:var(--red)}
+.save-btn{width:100%;padding:11px;border:none;border-radius:9px;
+  background:linear-gradient(135deg,#991B1B,#EF4444);color:#fff;
+  font-size:13px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;transition:all 0.2s}
+.save-btn:hover{opacity:0.9}
+
+/* TOAST */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--card);border:1px solid var(--bd);border-radius:10px;
+  padding:9px 17px;font-size:12px;font-weight:600;z-index:999;white-space:nowrap;
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main-area{margin-left:0}
+  .stats-row{grid-template-columns:1fr 1fr}
+  table{font-size:11px}
+  th,td{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── ADMIN AUTH ─── -->
+<div id="auth">
+  <div class="admin-logo">
+    <div class="a-icon">🛡️</div>
+    <div class="a-name">WazyFlow</div>
+  </div>
+  <div class="admin-tag">Admin Control Panel</div>
+  <div class="auth-card">
+    <div class="auth-title">Admin Login 🔐</div>
+    <div class="auth-sub">Restricted access — admin only</div>
+    <div class="auth-err" id="admin-err"></div>
+    <div class="field">
+      <label class="fl">Admin Email</label>
+      <input class="fi" type="email" id="a-email" placeholder="admin@wazyflow.app">
+    </div>
+    <div class="field">
+      <label class="fl">Admin Password</label>
+      <input class="fi" type="password" id="a-pass" placeholder="••••••••">
+    </div>
+    <button class="auth-btn btn-admin" id="a-login-btn" onclick="adminLogin()">Login to Admin Panel →</button>
+    <div class="admin-note">🔒 This panel is only for WazyFlow administrators.<br>Customer login → <a href="wazyflow-customer.html" style="color:#EF4444">Customer App</a></div>
+  </div>
+</div>
+
+<!-- ─── ADMIN APP ─── -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-top">
+      <div class="sb-ico">🛡️</div>
+      <div class="sb-nm">WazyFlow</div>
+    </div>
+    <div style="padding:6px 14px 10px;font-size:9px;font-weight:700;color:var(--red);letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--bd)">ADMIN PANEL</div>
+    <div class="sb-nav">
+      <div class="nav-s">Overview</div>
+      <div class="ni active" onclick="goPage('overview',this)"><span class="icon">📊</span> Dashboard</div>
+      <div class="ni" onclick="goPage('revenue',this)"><span class="icon">💰</span> Revenue</div>
+      <div class="nav-s">Management</div>
+      <div class="ni" onclick="goPage('users',this)"><span class="icon">👥</span> All Users <span class="nb" id="user-count-badge">0</span></div>
+      <div class="ni" onclick="goPage('subscriptions',this)"><span class="icon">💳</span> Subscriptions</div>
+      <div class="ni" onclick="goPage('messages',this)"><span class="icon">📲</span> WA Messages</div>
+      <div class="nav-s">Tools</div>
+      <div class="ni" onclick="goPage('broadcast',this)"><span class="icon">📢</span> Broadcast</div>
+      <div class="ni" onclick="goPage('settings',this)"><span class="icon">⚙️</span> Settings</div>
+    </div>
+    <div class="sb-foot">
+      <button class="logout-btn" onclick="adminLogout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-area">
+
+    <div class="topbar">
+      <div class="tb-title" id="page-title">Dashboard</div>
+      <div class="tb-right">
+        <div class="tb-admin-info" id="admin-info">—</div>
+        <div class="admin-badge">🛡️ Admin</div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW PAGE -->
+    <div class="page active" id="p-overview">
+      <div class="stats-row">
+        <div class="st"><div class="st-glow" style="background:var(--em)"></div><div class="st-icon">👥</div><div class="st-val" id="stat-users">0</div><div class="st-label">Total Users</div><div class="st-ch ch-up">▲ +12 today</div></div>
+        <div class="st"><div class="st-glow" style="background:var(--gold)"></div><div class="st-icon">💳</div><div class="st-val" id="stat-paid">0</div><div class="st-label">Paid Users</div><div class="st-ch ch-up">▲ +3 today</div></div>
+        <div class="st"><div class="st-glow" style="background:var(--acc)"></div><div class="st-icon">📲</div><div class="st-val" id="stat-msgs">0</div><div class="st-label">WA Messages</div><div class="st-ch ch-up">▲ 2.4k today</div></div>
+        <div class="st"><div class="st-glow" style="background:var(--red)"></div><div class="st-icon">💰</div><div class="st-val" id="stat-rev">₹0</div><div class="st-label">Revenue MTD</div><div class="st-ch ch-up">▲ ₹1,598 today</div></div>
+      </div>
+
+      <div class="bar-chart">
+        <div class="bc-title">📈 New Users — Last 7 Days</div>
+        <div class="bars" id="user-bars">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <div class="sec-t">Recent Signups</div>
+      <div class="table-card">
+        <div class="tc-head">
+          <div class="tc-title">Latest Users</div>
+          <button class="a-btn" onclick="loadUsers()">🔄 Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Plan</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody id="recent-table">
+            <tr><td colspan="5" style="text-align:center;color:var(--mut);padding:20px">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REVENUE PAGE -->
+    <div class="page" id="p-revenue">
+      <div class="rev-grid">
+        <div class="rev-card"><div class="rc-val" id="rev-today">₹0</div><div class="rc-label">Today's Revenue</div><div class="rc-sub">0 payments</div></div>
+        <div class="rev-card"><div class="rc-val" id="rev-month">₹0</div><div class="rc-label">This Month</div><div class="rc-sub">0 paid users</div></div>
+        <div class="rev-card"><div class="rc-val" id="rev-total">₹0</div><div class="rc-label">Total Revenue</div><div class="rc-sub">All time</div></div>
+        <div class="rev-card"><div class="rc-val" id="rev-arr">₹0</div><div class="rc-label">ARR (Annual Run Rate)</div><div class="rc-sub">Projected yearly</div></div>
+      </div>
+
+      <div class="sec-t">Payment Settings</div>
+      <div class="table-card">
+        <div class="tc-head"><div class="tc-title">Payment Methods</div></div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+          <div style="background:var(--s1);border:1px solid var(--bd);border-radius:9px;padding:12px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:18px">📱</span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Razorpay</div>
+              <div style="font-size:11px;color:var(--mut)">Add Razorpay API key in settings to accept online payments</div>
+            </div>
+            <div style="font-size:10px;color:var(--gold);font-weight:700">SETUP NEEDED</div>
+          </div>
+          <div style="background:var(--s1);border:1px solid var(--bd);border-radius:9px;padding:12px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:18px">💚</span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">UPI Manual</div>
+              <div style="font-size:11px;color:var(--mut)">Customer pays to UPI, sends screenshot, you verify and upgrade manually</div>
+            </div>
+            <div style="font-size:10px;color:var(--em);font-weight:700">ACTIVE</div>
+          </div>
+          <div style="background:rgba(37,211,102,0.05);border:1px solid rgba(37,211,102,0.15);border-radius:9px;padding:12px;font-size:12px;color:var(--dim);line-height:1.6">
+            💡 <strong style="color:var(--txt)">How Manual UPI Works:</strong><br>
+            Customer chooses paid plan → Sees your UPI ID (set in settings) → Pays & sends screenshot to your email → You verify & click "Upgrade" on their account here → Done!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS PAGE -->
+    <div class="page" id="p-users">
+      <div class="table-card">
+        <div class="tc-head">
+          <div class="tc-title">All Users</div>
+          <input class="tc-search" type="text" placeholder="🔍 Search name/email..." oninput="filterUsers(this.value)">
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Business</th><th>Plan</th><th>Status</th><th>Expires</th><th>WA</th><th>Actions</th></tr></thead>
+          <tbody id="users-table">
+            <tr><td colspan="8" style="text-align:center;color:var(--mut);padding:20px">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SUBSCRIPTIONS PAGE -->
+    <div class="page" id="p-subscriptions">
+      <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="st"><div class="st-icon">🎁</div><div class="st-val" id="sub-free-cnt">0</div><div class="st-label">Free Trial</div></div>
+        <div class="st"><div class="st-icon">⚡</div><div class="st-val" id="sub-monthly-cnt">0</div><div class="st-label">Pro Monthly</div></div>
+        <div class="st"><div class="st-icon">👑</div><div class="st-val" id="sub-yearly-cnt">0</div><div class="st-label">Pro Yearly</div></div>
+      </div>
+      <div class="table-card">
+        <div class="tc-head"><div class="tc-title">Active Subscriptions</div></div>
+        <table>
+          <thead><tr><th>User</th><th>Plan</th><th>Started</th><th>Expires</th><th>Action</th></tr></thead>
+          <tbody id="sub-table">
+            <tr><td colspan="5" style="text-align:center;color:var(--mut);padding:20px">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MESSAGES PAGE -->
+    <div class="page" id="p-messages">
+      <div class="stats-row">
+        <div class="st"><div class="st-icon">📲</div><div class="st-val" id="msg-total">0</div><div class="st-label">Total Sent</div></div>
+        <div class="st"><div class="st-icon">✅</div><div class="st-val">99.2%</div><div class="st-label">Delivery Rate</div></div>
+        <div class="st"><div class="st-icon">❌</div><div class="st-val">0</div><div class="st-label">Failed</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:20px;text-align:center;color:var(--mut)">
+        Message logs will appear here as customers use WazyFlow.<br>
+        <span style="font-size:12px">Connect Firebase Firestore to see live logs.</span>
+      </div>
+    </div>
+
+    <!-- BROADCAST PAGE -->
+    <div class="page" id="p-broadcast">
+      <div style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:14px">
+        <div style="font-size:15px;font-weight:700;margin-bottom:12px">📢 Send Broadcast to All Users</div>
+        <div class="fl">Target Audience</div>
+        <select class="plan-select">
+          <option>All Users</option>
+          <option>Free Trial Users</option>
+          <option>Pro Monthly Users</option>
+          <option>Pro Yearly Users</option>
+          <option>Trial Expiring in 7 days</option>
+        </select>
+        <div class="fl" style="margin-top:10px">Message</div>
+        <textarea style="width:100%;background:var(--s1);border:1px solid var(--bd);border-radius:9px;color:var(--txt);font-size:13px;font-family:'Outfit',sans-serif;padding:11px;outline:none;min-height:100px;resize:vertical;line-height:1.6" placeholder="Write your broadcast message here..."></textarea>
+        <button class="save-btn" style="margin-top:12px" onclick="showToast('📢 Broadcast will be sent via Razorpay/Firebase Functions')">📢 Send Broadcast</button>
+      </div>
+      <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:14px;font-size:12px;color:var(--gold);line-height:1.6">
+        ⚠️ Broadcast sends WhatsApp messages via your connected WA Business API. Make sure your Meta API has sufficient credits.
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="p-settings">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:18px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px">💳 Payment Settings</div>
+          <div class="fl">Your UPI ID (customers pay here)</div>
+          <input class="fi" type="text" placeholder="yourname@paytm or 9876543210@upi" style="margin-bottom:10px">
+          <div class="fl">Razorpay Key ID (optional — for auto payments)</div>
+          <input class="fi" type="text" placeholder="rzp_live_xxxxxxxxxx">
+          <div class="fl" style="margin-top:10px">Razorpay Key Secret</div>
+          <input class="fi" type="password" placeholder="xxxxxxxxxxxxxxxxxx">
+        </div>
+        <div style="background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:18px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px">📧 Admin Contact</div>
+          <div class="fl">Admin Email</div>
+          <input class="fi" type="email" placeholder="admin@wazyflow.app" style="margin-bottom:10px">
+          <div class="fl">Support WhatsApp Number</div>
+          <input class="fi" type="text" placeholder="+91 98765 43210">
+        </div>
+        <div style="background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:18px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px">🔐 Firebase Config</div>
+          <div style="font-size:12px;color:var(--dim);line-height:1.7">
+            To connect real data:<br>
+            1. Go to <strong style="color:var(--txt)">console.firebase.google.com</strong><br>
+            2. Create project → Enable Authentication + Firestore<br>
+            3. Copy your Firebase config<br>
+            4. Replace the <code style="color:var(--acc2);background:var(--s1);padding:1px 5px;border-radius:3px">firebaseConfig</code> in both customer & admin HTML files<br>
+            5. In Firestore rules, set admin email check for admin panel access
+          </div>
+        </div>
+        <button class="save-btn" onclick="showToast('✅ Settings saved!')">💾 Save Settings</button>
+      </div>
+    </div>
+
+  </div><!-- /main-area -->
+</div><!-- /app -->
+
+<!-- USER DETAIL MODAL -->
+<div id="user-modal">
+  <div class="um">
+    <div class="um-hdr">
+      <div class="um-title" id="um-title">User Details</div>
+      <button class="um-x" onclick="closeUserModal()">✕</button>
+    </div>
+    <div id="um-content"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── FIREBASE CONFIG ───
+// Same config as customer app — REPLACE with yours
+const firebaseConfig = {
+  apiKey: "AIzaSyDEMO_REPLACE_WITH_YOUR_KEY",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project-id",
+  storageBucket: "your-project.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+};
+
+let db, auth, firebaseReady=false;
+try{
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  auth = firebase.auth();
+  firebaseReady=true;
+}catch(e){console.warn('Firebase not configured. Demo mode.')}
+
+// ─── ADMIN EMAILS (set yours here) ───
+const ADMIN_EMAILS = ['admin@wazyflow.app','your@email.com'];
+
+// ─── DEMO USERS ───
+const demoUsers = [
+  {id:'u1',name:'Rahul Sharma',email:'rahul@shop.com',businessName:'Rahul Gadgets',plan:'monthly',planEnd:new Date(Date.now()+20*86400000),msgSent:142,waConnected:true,createdAt:new Date(Date.now()-5*86400000)},
+  {id:'u2',name:'Priya Mehta',email:'priya@mystore.in',businessName:'Priya Fashion',plan:'yearly',planEnd:new Date(Date.now()+300*86400000),msgSent:87,waConnected:true,createdAt:new Date(Date.now()-12*86400000)},
+  {id:'u3',name:'Arjun Singh',email:'arjun@dropship.com',businessName:'Arjun Dropship',plan:'free',planEnd:new Date(Date.now()+8*86400000),msgSent:23,waConnected:false,createdAt:new Date(Date.now()-2*86400000)},
+  {id:'u4',name:'Neha Patel',email:'neha@nfashion.in',businessName:'N Fashion',plan:'monthly',planEnd:new Date(Date.now()+15*86400000),msgSent:340,waConnected:true,createdAt:new Date(Date.now()-30*86400000)},
+  {id:'u5',name:'Vikram Rao',email:'vikram@techshop.in',businessName:'Vikram Tech',plan:'free',planEnd:new Date(Date.now()-2*86400000),msgSent:12,waConnected:false,createdAt:new Date(Date.now()-1*86400000)},
+];
+
+let allUsers = [...demoUsers];
+let currentEditUser = null;
+
+// ─── ADMIN LOGIN ───
+async function adminLogin(){
+  const email = document.getElementById('a-email').value.trim();
+  const pass = document.getElementById('a-pass').value;
+  const errEl = document.getElementById('admin-err');
+  errEl.classList.remove('show');
+  if(!email||!pass){errEl.textContent='Enter email and password';errEl.classList.add('show');return;}
+  const btn = document.getElementById('a-login-btn');
+  btn.disabled=true; btn.textContent='Verifying...';
+
+  if(!firebaseReady){
+    // Demo mode
+    if(ADMIN_EMAILS.includes(email)||email.includes('admin')){
+      loadAdminApp(email);
+    } else {
+      errEl.textContent='Access denied. Admin only.';errEl.classList.add('show');
+    }
+    btn.disabled=false; btn.textContent='Login to Admin Panel →';
+    return;
+  }
+
+  try{
+    const cred = await auth.signInWithEmailAndPassword(email,pass);
+    if(!ADMIN_EMAILS.includes(cred.user.email)){
+      await auth.signOut();
+      errEl.textContent='Access denied. This account is not an admin.';
+      errEl.classList.add('show');
+    } else {
+      loadAdminApp(cred.user.email);
+    }
+  }catch(e){
+    errEl.textContent='Wrong email or password.';errEl.classList.add('show');
+  }
+  btn.disabled=false; btn.textContent='Login to Admin Panel →';
+}
+
+function loadAdminApp(adminEmail){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('admin-info').textContent = adminEmail;
+  loadUsers();
+  renderBars();
+  updateOverviewStats();
+  updateRevenue();
+  updateSubCounts();
+}
+
+async function loadUsers(){
+  if(firebaseReady){
+    try{
+      const snap = await db.collection('users').orderBy('createdAt','desc').limit(100).get();
+      allUsers = snap.docs.map(d=>({id:d.id,...d.data()}));
+    }catch(e){}
+  }
+  renderUsersTable('users-table', allUsers, true);
+  renderUsersTable('recent-table', allUsers.slice(0,5), false);
+  document.getElementById('user-count-badge').textContent = allUsers.length;
+  document.getElementById('stat-users').textContent = allUsers.length;
+  const paid = allUsers.filter(u=>u.plan!=='free').length;
+  document.getElementById('stat-paid').textContent = paid;
+  updateSubCounts();
+}
+
+function renderUsersTable(tbodyId, users, full){
+  const tbody = document.getElementById(tbodyId);
+  if(!users.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--mut);padding:20px">No users yet</td></tr>';return;}
+  tbody.innerHTML = users.map(u=>{
+    const end = u.planEnd?.toDate?u.planEnd.toDate():(u.planEnd?new Date(u.planEnd):new Date());
+    const expired = end < new Date();
+    const daysLeft = Math.max(0,Math.ceil((end-Date.now())/86400000));
+    const planClass = {free:'pb-free',monthly:'pb-monthly',yearly:'pb-yearly'}[u.plan]||'pb-free';
+    const planLabel = {free:'Free Trial',monthly:'Pro Monthly',yearly:'Yearly'}[u.plan]||u.plan;
+    const dotClass = expired?'dot-expired':u.plan!=='free'?'dot-active':'dot-trial';
+    const statusLabel = expired?'Expired':u.plan!=='free'?'Active':'Trial';
+    if(!full) return `<tr>
+      <td>${u.name||'—'}</td>
+      <td style="color:var(--dim)">${u.email||'—'}</td>
+      <td><span class="plan-badge ${planClass}">${planLabel}</span></td>
+      <td style="color:var(--mut)">${end.toLocaleDateString('en-IN')}</td>
+      <td><button class="a-btn a-btn-green" onclick='openUserModal(${JSON.stringify(u).replace(/'/g,"\\'")})''>View</button></td>
+    </tr>`;
+    return `<tr>
+      <td style="font-weight:600">${u.name||'—'}</td>
+      <td style="color:var(--dim)">${u.email||'—'}</td>
+      <td style="color:var(--mut)">${u.businessName||'—'}</td>
+      <td><span class="plan-badge ${planClass}">${planLabel}</span></td>
+      <td><span class="status-dot ${dotClass}"></span>${statusLabel}${u.plan==='free'&&!expired?` (${daysLeft}d)`:''}${expired?' ❗':''}</td>
+      <td style="color:var(--mut);font-size:11px">${end.toLocaleDateString('en-IN')}</td>
+      <td style="font-size:11px">${u.waConnected?'✅ Yes':'❌ No'}</td>
+      <td><div class="action-btns">
+        <button class="a-btn a-btn-green" onclick='openUserModal(${JSON.stringify({...u,planEnd:end.toISOString()}).replace(/'/g,"\\'")})''>✏️ Edit</button>
+        <button class="a-btn a-btn-red" onclick="banUser('${u.id}')">🚫 Ban</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterUsers(q){
+  const filtered = allUsers.filter(u=>
+    (u.name||'').toLowerCase().includes(q.toLowerCase())||
+    (u.email||'').toLowerCase().includes(q.toLowerCase())
+  );
+  renderUsersTable('users-table',filtered,true);
+}
+
+function openUserModal(user){
+  if(typeof user==='string') user=JSON.parse(user);
+  currentEditUser=user;
+  document.getElementById('um-title').textContent=user.name||'User Details';
+  const end = new Date(user.planEnd||Date.now());
+  document.getElementById('um-content').innerHTML=`
+    <div class="um-field"><div class="umf-label">Name</div><div class="umf-val">${user.name||'—'}</div></div>
+    <div class="um-field"><div class="umf-label">Email</div><div class="umf-val">${user.email||'—'}</div></div>
+    <div class="um-field"><div class="umf-label">Business</div><div class="umf-val">${user.businessName||'—'}</div></div>
+    <div class="um-field"><div class="umf-label">Phone</div><div class="umf-val">${user.phone||'—'}</div></div>
+    <div class="um-field"><div class="umf-label">WA Messages Sent</div><div class="umf-val">${user.msgSent||0}</div></div>
+    <div class="um-field"><div class="umf-label">WhatsApp Connected</div><div class="umf-val">${user.waConnected?'✅ Yes':'❌ No'}</div></div>
+    <div class="um-field"><div class="umf-label">Plan Expires</div><div class="umf-val">${end.toLocaleDateString('en-IN')}</div></div>
+    <div class="fl" style="margin-top:14px">Change Plan:</div>
+    <select class="plan-select" id="edit-plan-sel">
+      <option value="free" ${user.plan==='free'?'selected':''}>🎁 Free Trial</option>
+      <option value="monthly" ${user.plan==='monthly'?'selected':''}>⚡ Pro Monthly</option>
+      <option value="yearly" ${user.plan==='yearly'?'selected':''}>👑 Pro Yearly</option>
+    </select>
+    <button class="save-btn" onclick="saveUserPlan()">💾 Update Plan & Save</button>
+  `;
+  document.getElementById('user-modal').classList.add('show');
+}
+
+async function saveUserPlan(){
+  const plan = document.getElementById('edit-plan-sel').value;
+  if(!currentEditUser) return;
+  const end = new Date();
+  if(plan==='monthly') end.setMonth(end.getMonth()+1);
+  else if(plan==='yearly') end.setFullYear(end.getFullYear()+1);
+  else end.setDate(end.getDate()+30);
+  if(firebaseReady && currentEditUser.id!=='demo'){
+    try{await db.collection('users').doc(currentEditUser.id).update({plan,planEnd:end,planSelected:true});}catch(e){}
+  }
+  // Update local
+  const idx = allUsers.findIndex(u=>u.id===currentEditUser.id);
+  if(idx>=0){allUsers[idx].plan=plan;allUsers[idx].planEnd=end;}
+  closeUserModal();
+  loadUsers();
+  showToast(`✅ ${currentEditUser.name}'s plan updated to ${plan}`);
+}
+
+function banUser(uid){
+  if(!confirm('Ban this user? They will lose access.')) return;
+  showToast('🚫 User banned (set in Firestore)');
+}
+
+function closeUserModal(){document.getElementById('user-modal').classList.remove('show')}
+
+// ─── STATS ───
+function updateOverviewStats(){
+  const totalMsgs = allUsers.reduce((s,u)=>s+(u.msgSent||0),0);
+  document.getElementById('stat-msgs').textContent = totalMsgs>999?(totalMsgs/1000).toFixed(1)+'k':totalMsgs;
+  const paid = allUsers.filter(u=>u.plan!=='free').length;
+  const rev = paid*399;
+  document.getElementById('stat-rev').textContent = '₹'+rev.toLocaleString('en-IN');
+}
+
+function updateRevenue(){
+  const monthly = allUsers.filter(u=>u.plan==='monthly').length;
+  const yearly = allUsers.filter(u=>u.plan==='yearly').length;
+  const rev = monthly*399 + yearly*(2999/12);
+  document.getElementById('rev-month').textContent = '₹'+Math.round(rev).toLocaleString('en-IN');
+  document.getElementById('rev-today').textContent = '₹'+Math.round(rev/30).toLocaleString('en-IN');
+  document.getElementById('rev-total').textContent = '₹'+Math.round(rev*3).toLocaleString('en-IN');
+  document.getElementById('rev-arr').textContent = '₹'+Math.round(rev*12).toLocaleString('en-IN');
+}
+
+function updateSubCounts(){
+  document.getElementById('sub-free-cnt').textContent = allUsers.filter(u=>u.plan==='free').length;
+  document.getElementById('sub-monthly-cnt').textContent = allUsers.filter(u=>u.plan==='monthly').length;
+  document.getElementById('sub-yearly-cnt').textContent = allUsers.filter(u=>u.plan==='yearly').length;
+  document.getElementById('msg-total').textContent = allUsers.reduce((s,u)=>s+(u.msgSent||0),0);
+  // Sub table
+  const tb = document.getElementById('sub-table');
+  tb.innerHTML = allUsers.filter(u=>u.plan!=='free').map(u=>{
+    const end = u.planEnd?.toDate?u.planEnd.toDate():(u.planEnd?new Date(u.planEnd):new Date());
+    const planLabel={monthly:'⚡ Pro Monthly',yearly:'👑 Yearly'}[u.plan]||u.plan;
+    const planClass={monthly:'pb-monthly',yearly:'pb-yearly'}[u.plan]||'pb-free';
+    return `<tr>
+      <td>${u.name}<br><span style="font-size:10px;color:var(--mut)">${u.email}</span></td>
+      <td><span class="plan-badge ${planClass}">${planLabel}</span></td>
+      <td style="color:var(--mut);font-size:11px">${(u.createdAt?.toDate?u.createdAt.toDate():new Date()).toLocaleDateString('en-IN')}</td>
+      <td style="color:var(--mut);font-size:11px">${end.toLocaleDateString('en-IN')}</td>
+      <td><button class="a-btn a-btn-green" onclick='openUserModal(${JSON.stringify({...u,planEnd:end.toISOString()}).replace(/'/g,"\\'")})''>✏️ Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBars(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals=[3,7,5,12,8,15,6];
+  const max=Math.max(...vals);
+  const c=document.getElementById('user-bars');
+  c.innerHTML=days.map((d,i)=>`
+    <div class="bar-wrap">
+      <div class="bar-val">${vals[i]}</div>
+      <div class="bar" style="height:${Math.round(vals[i]/max*80)}px;background:linear-gradient(180deg,var(--red),rgba(239,68,68,0.4))"></div>
+      <div class="bar-label">${d}</div>
+    </div>`).join('');
+}
+
+// ─── NAVIGATION ───
+const ptitles={overview:'Dashboard 📊',revenue:'Revenue 💰',users:'All Users 👥',subscriptions:'Subscriptions 💳',messages:'WA Messages 📲',broadcast:'Broadcast 📢',settings:'Settings ⚙️'};
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById('p-'+id);
+  if(t)t.classList.add('active');
+  document.getElementById('page-title').textContent=ptitles[id]||id;
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+}
+
+function adminLogout(){
+  if(firebaseReady) auth.signOut();
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('auth').style.display='flex';
+  showToast('👋 Logged out');
+}
+
+document.getElementById('user-modal').addEventListener('click',e=>{if(e.target===document.getElementById('user-modal'))closeUserModal()});
+
+// ─── TOAST ───
+let tt;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>

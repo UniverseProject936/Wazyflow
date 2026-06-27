@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WazyFlow — WhatsApp Commerce Automation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#060911;--s1:#0C1020;--s2:#111827;
+  --wa:#25D366;--wa2:#128C7E;--acc:#6C63FF;--acc2:#A78BFA;
+  --gold:#F59E0B;--rose:#F43F5E;--em:#10B981;
+  --txt:#E2E8F0;--dim:#94A3B8;--mut:#4B5563;
+  --bd:#1E2535;--bd2:#252D40;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(6,9,17,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;padding:0 20px;height:60px;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:10px;flex:1}
+.nl-icon{width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--wa),var(--acc));
+  display:flex;align-items:center;justify-content:center;font-size:18px}
+.nl-name{font-size:20px;font-weight:900;
+  background:linear-gradient(135deg,var(--wa),var(--acc));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-btns{display:flex;gap:8px}
+.n-btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;font-family:'Outfit',sans-serif;
+  text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.n-login{background:var(--s2);border:1px solid var(--bd);color:var(--txt)}
+.n-login:hover{border-color:var(--wa);color:var(--wa)}
+.n-start{background:linear-gradient(135deg,var(--wa2),var(--wa));
+  border:none;color:#fff;box-shadow:0 2px 12px rgba(37,211,102,0.3)}
+.n-start:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:80px 20px 60px;position:relative;overflow:hidden}
+.hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,211,102,0.08) 0%,rgba(108,99,255,0.05) 50%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.25);
+  color:var(--wa);font-size:12px;font-weight:700;
+  padding:5px 14px;border-radius:20px;margin-bottom:20px;letter-spacing:1px}
+.hero-badge span{animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+h1{font-size:clamp(32px,8vw,64px);font-weight:900;line-height:1.1;
+  margin-bottom:16px;letter-spacing:-1px}
+.h1-line1{color:#fff}
+.h1-line2{background:linear-gradient(135deg,var(--wa),var(--acc),var(--acc2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(14px,3vw,18px);color:var(--dim);max-width:540px;
+  line-height:1.7;margin-bottom:32px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:40px}
+.hb1{padding:14px 28px;border-radius:12px;font-size:15px;font-weight:700;
+  background:linear-gradient(135deg,var(--wa2),var(--wa));
+  border:none;color:#fff;cursor:pointer;font-family:'Outfit',sans-serif;
+  box-shadow:0 4px 24px rgba(37,211,102,0.3);transition:all 0.2s}
+.hb1:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(37,211,102,0.4)}
+.hb2{padding:14px 28px;border-radius:12px;font-size:15px;font-weight:700;
+  background:var(--s2);border:1px solid var(--bd);color:var(--txt);
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.hb2:hover{border-color:var(--acc);color:var(--acc2)}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.hs{text-align:center}
+.hs-val{font-size:28px;font-weight:900;
+  background:linear-gradient(135deg,#fff,var(--dim));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hs-label{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* FEATURES */
+.section{padding:70px 20px;max-width:1000px;margin:0 auto}
+.sec-eyebrow{font-size:11px;font-weight:700;color:var(--wa);
+  letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:10px}
+.sec-title{font-size:clamp(24px,5vw,38px);font-weight:800;text-align:center;
+  margin-bottom:6px;letter-spacing:-0.5px}
+.sec-sub{font-size:14px;color:var(--dim);text-align:center;margin-bottom:40px;line-height:1.6}
+
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.feat-card{background:var(--s1);border:1px solid var(--bd);border-radius:16px;
+  padding:22px;transition:all 0.25s;cursor:default}
+.feat-card:hover{border-color:var(--bd2);transform:translateY(-3px);
+  box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.fc-icon{font-size:30px;margin-bottom:12px}
+.fc-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.fc-desc{font-size:13px;color:var(--dim);line-height:1.6}
+
+/* PRICING */
+#pricing{padding:70px 20px;max-width:900px;margin:0 auto}
+.plan-toggle{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:36px}
+.pt-label{font-size:14px;font-weight:600;color:var(--dim)}
+.pt-label.active{color:var(--txt)}
+.toggle-switch{width:52px;height:28px;background:var(--bd);border-radius:20px;
+  position:relative;cursor:pointer;transition:background 0.25s}
+.toggle-switch.yearly{background:var(--wa)}
+.toggle-switch::after{content:'';position:absolute;top:4px;left:4px;
+  width:20px;height:20px;background:#fff;border-radius:50%;
+  transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1)}
+.toggle-switch.yearly::after{transform:translateX(24px)}
+.save-badge{background:linear-gradient(135deg,var(--gold),#FCA5A5);
+  color:#000;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;
+  letter-spacing:0.5px}
+
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.plan-card{background:var(--s1);border:1px solid var(--bd);border-radius:20px;
+  padding:24px;position:relative;overflow:hidden;transition:all 0.25s}
+.plan-card:hover{transform:translateY(-4px)}
+.plan-card.popular{border-color:var(--wa);
+  box-shadow:0 0 0 1px var(--wa),0 8px 40px rgba(37,211,102,0.15)}
+.popular-badge{position:absolute;top:16px;right:16px;
+  background:linear-gradient(135deg,var(--wa2),var(--wa));
+  color:#fff;font-size:10px;font-weight:800;padding:4px 10px;
+  border-radius:20px;letter-spacing:1px}
+.plan-name{font-size:13px;font-weight:700;color:var(--wa);
+  text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.plan-price-wrap{display:flex;align-items:baseline;gap:4px;margin-bottom:4px}
+.plan-price{font-size:40px;font-weight:900;
+  background:linear-gradient(135deg,#fff,var(--dim));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.plan-price-period{font-size:13px;color:var(--mut)}
+.plan-original{font-size:12px;color:var(--mut);text-decoration:line-through;margin-bottom:4px}
+.plan-saving{font-size:12px;color:var(--gold);font-weight:600;margin-bottom:14px}
+.plan-desc{font-size:13px;color:var(--dim);line-height:1.5;margin-bottom:18px;
+  padding-bottom:14px;border-bottom:1px solid var(--bd)}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.plan-features li{font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:flex-start}
+.pf-check{color:var(--wa);font-weight:700;flex-shrink:0;margin-top:1px}
+.pf-x{color:var(--mut);flex-shrink:0;margin-top:1px}
+.plan-btn{width:100%;padding:13px;border-radius:10px;
+  font-size:14px;font-weight:700;font-family:'Outfit',sans-serif;
+  cursor:pointer;transition:all 0.2s;border:none}
+.pb-free{background:var(--s2);border:1px solid var(--bd);color:var(--txt)}
+.pb-free:hover{border-color:var(--wa);color:var(--wa)}
+.pb-pro{background:linear-gradient(135deg,var(--wa2),var(--wa));
+  color:#fff;box-shadow:0 4px 20px rgba(37,211,102,0.25)}
+.pb-pro:hover{opacity:0.9;transform:translateY(-1px)}
+.pb-year{background:linear-gradient(135deg,var(--acc),var(--acc2));
+  color:#fff;box-shadow:0 4px 20px rgba(108,99,255,0.25)}
+.pb-year:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.how-step{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:20px;text-align:center}
+.hs-icon{font-size:32px;margin-bottom:10px}
+.hs-num{font-size:10px;font-weight:700;color:var(--wa);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.hs-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.hs-desc{font-size:12px;color:var(--dim);line-height:1.5}
+
+/* FOOTER */
+footer{background:var(--s1);border-top:1px solid var(--bd);padding:32px 20px;text-align:center}
+.footer-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px}
+.footer-links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.footer-links a{font-size:13px;color:var(--dim);text-decoration:none;transition:color 0.2s}
+.footer-links a:hover{color:var(--wa)}
+.footer-copy{font-size:12px;color:var(--mut)}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--s2);border:1px solid var(--bd);border-radius:12px;
+  padding:11px 20px;font-size:13px;font-weight:600;z-index:999;
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nl-icon">📲</div>
+    <div class="nl-name">WazyFlow</div>
+  </div>
+  <div class="nav-btns">
+    <a href="wazyflow-customer.html" class="n-btn n-login">Login</a>
+    <a href="wazyflow-customer.html" class="n-btn n-start">🚀 Start Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><span>●</span> LIVE — 1,200+ Businesses Using WazyFlow</div>
+  <h1>
+    <div class="h1-line1">Automate Your Store's</div>
+    <div class="h1-line2">WhatsApp — Fully.</div>
+  </h1>
+  <p class="hero-sub">Order confirmed? Shipped? Delivered? Coupon sent? WazyFlow does it all automatically on WhatsApp. Set up once, earn forever.</p>
+  <div class="hero-btns">
+    <button class="hb1" onclick="location.href='wazyflow-customer.html'">🚀 Start 1 Month FREE</button>
+    <button class="hb2" onclick="document.getElementById('pricing').scrollIntoView()">💰 See Pricing</button>
+  </div>
+  <div class="hero-stats">
+    <div class="hs"><div class="hs-val">99.2%</div><div class="hs-label">Delivery Rate</div></div>
+    <div class="hs"><div class="hs-val">0.8s</div><div class="hs-label">Avg Send Time</div></div>
+    <div class="hs"><div class="hs-val">5x</div><div class="hs-label">More Repeat Orders</div></div>
+    <div class="hs"><div class="hs-val">FREE</div><div class="hs-label">First Month</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="sec-eyebrow">Why WazyFlow</div>
+  <div class="sec-title">Everything Your Store Needs on WhatsApp</div>
+  <div class="sec-sub">From order placed to delivered — automated messages keep customers happy and coming back</div>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="fc-icon">📦</div>
+      <div class="fc-title">Order Confirmations</div>
+      <div class="fc-desc">Instant WhatsApp when customer places order. Builds trust, reduces support calls.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">🚚</div>
+      <div class="fc-title">Shipping Updates</div>
+      <div class="fc-desc">Auto-send tracking ID and courier info when order is shipped. Zero manual work.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">🎁</div>
+      <div class="fc-title">Delivery + Bonus</div>
+      <div class="fc-desc">Delivered message + auto coupon = more repeat orders. Customers love surprises.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">🎟️</div>
+      <div class="fc-title">Coupon Automation</div>
+      <div class="fc-desc">Create coupons, set auto-send rules, expiry reminders. Full coupon management.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">⚡</div>
+      <div class="fc-title">Smart Automations</div>
+      <div class="fc-desc">Set triggers once — WazyFlow handles every customer automatically, 24/7.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">📊</div>
+      <div class="fc-title">Live Dashboard</div>
+      <div class="fc-desc">Track messages sent, delivery rates, coupon usage, and customer activity in real-time.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">🌐</div>
+      <div class="fc-title">Multi-Language</div>
+      <div class="fc-desc">Hindi, English, Urdu, Arabic, Spanish, French — works for global sellers.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">🔗</div>
+      <div class="fc-title">Easy Integration</div>
+      <div class="fc-desc">Shopify, WooCommerce, Wix, or custom API — connect your store in minutes.</div>
+    </div>
+    <div class="feat-card">
+      <div class="fc-icon">🛡️</div>
+      <div class="fc-title">Admin Control</div>
+      <div class="fc-desc">Separate admin panel to manage all customers, subscriptions, and usage.</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section" style="padding-top:0">
+  <div class="sec-eyebrow">Process</div>
+  <div class="sec-title">Up and Running in 30 Minutes</div>
+  <div class="sec-sub">No technical knowledge needed. Follow 4 simple steps.</div>
+  <div class="how-grid">
+    <div class="how-step">
+      <div class="hs-icon">📝</div>
+      <div class="hs-num">Step 01</div>
+      <div class="hs-title">Register Free</div>
+      <div class="hs-desc">Sign up with email. Get 1 full month free — no card needed.</div>
+    </div>
+    <div class="how-step">
+      <div class="hs-icon">📱</div>
+      <div class="hs-num">Step 02</div>
+      <div class="hs-title">Connect WhatsApp</div>
+      <div class="hs-desc">Paste your Meta API key. Takes 5 minutes. Free API from Facebook.</div>
+    </div>
+    <div class="how-step">
+      <div class="hs-icon">🔗</div>
+      <div class="hs-num">Step 03</div>
+      <div class="hs-title">Connect Store</div>
+      <div class="hs-desc">Add webhook URL to Shopify or WooCommerce. One-time setup.</div>
+    </div>
+    <div class="how-step">
+      <div class="hs-icon">🚀</div>
+      <div class="hs-num">Step 04</div>
+      <div class="hs-title">Go Live!</div>
+      <div class="hs-desc">Orders start flowing. WazyFlow sends WhatsApp automatically forever.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div id="pricing">
+  <div class="sec-eyebrow">Pricing</div>
+  <div class="sec-title">Simple, Honest Pricing</div>
+  <div class="sec-sub">Start free for 1 full month. No credit card needed. Cancel anytime.</div>
+
+  <div class="plan-toggle">
+    <span class="pt-label active" id="lbl-monthly">Monthly</span>
+    <div class="toggle-switch" id="billing-toggle" onclick="toggleBilling()"></div>
+    <span class="pt-label" id="lbl-yearly">Yearly</span>
+    <span class="save-badge">SAVE 37%</span>
+  </div>
+
+  <div class="plans-grid">
+    <!-- FREE -->
+    <div class="plan-card">
+      <div class="plan-name">🎁 Free Trial</div>
+      <div class="plan-price-wrap">
+        <div class="plan-price">₹0</div>
+        <div class="plan-price-period">/ 1 month</div>
+      </div>
+      <div class="plan-saving">No credit card needed</div>
+      <div class="plan-desc">Everything unlocked for 30 days. Experience full WazyFlow power.</div>
+      <ul class="plan-features">
+        <li><span class="pf-check">✓</span> All features for 30 days</li>
+        <li><span class="pf-check">✓</span> Up to 500 WhatsApp messages</li>
+        <li><span class="pf-check">✓</span> 3 message templates</li>
+        <li><span class="pf-check">✓</span> 2 coupons</li>
+        <li><span class="pf-check">✓</span> Basic dashboard</li>
+        <li><span class="pf-x">✗</span> No renewal needed to try</li>
+      </ul>
+      <button class="plan-btn pb-free" onclick="location.href='wazyflow-customer.html'">Start Free Trial →</button>
+    </div>
+
+    <!-- MONTHLY -->
+    <div class="plan-card popular">
+      <div class="popular-badge">MOST POPULAR</div>
+      <div class="plan-name">⚡ Pro Monthly</div>
+      <div class="plan-price-wrap">
+        <div class="plan-price" id="pro-price">₹399</div>
+        <div class="plan-price-period" id="pro-period">/ month</div>
+      </div>
+      <div class="plan-original" id="pro-original" style="display:none">₹399 × 12 = ₹4,788</div>
+      <div class="plan-saving" id="pro-saving">Billed monthly. Cancel anytime.</div>
+      <div class="plan-desc">For active stores sending 1,000+ messages/month.</div>
+      <ul class="plan-features">
+        <li><span class="pf-check">✓</span> Unlimited WhatsApp messages</li>
+        <li><span class="pf-check">✓</span> All 5 message templates</li>
+        <li><span class="pf-check">✓</span> Unlimited coupons</li>
+        <li><span class="pf-check">✓</span> All automations</li>
+        <li><span class="pf-check">✓</span> Live dashboard & analytics</li>
+        <li><span class="pf-check">✓</span> Priority support</li>
+      </ul>
+      <button class="plan-btn pb-pro" id="pro-btn" onclick="location.href='wazyflow-customer.html'">Get Pro →</button>
+    </div>
+
+    <!-- YEARLY -->
+    <div class="plan-card">
+      <div class="plan-name">👑 Yearly Best Value</div>
+      <div class="plan-price-wrap">
+        <div class="plan-price" id="year-price">₹2,999</div>
+        <div class="plan-price-period">/year</div>
+      </div>
+      <div class="plan-original">₹4,788/year if monthly</div>
+      <div class="plan-saving">💰 Save ₹1,789 — 37% OFF!</div>
+      <div class="plan-desc">Best for serious sellers. Pay once, run for full year.</div>
+      <ul class="plan-features">
+        <li><span class="pf-check">✓</span> Everything in Pro</li>
+        <li><span class="pf-check">✓</span> 37% savings vs monthly</li>
+        <li><span class="pf-check">✓</span> 2 months FREE effectively</li>
+        <li><span class="pf-check">✓</span> White-label option</li>
+        <li><span class="pf-check">✓</span> Dedicated onboarding</li>
+        <li><span class="pf-check">✓</span> 1-on-1 WhatsApp support</li>
+      </ul>
+      <button class="plan-btn pb-year" onclick="location.href='wazyflow-customer.html'">Get Yearly Deal →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer style="margin-top:60px">
+  <div class="footer-logo">
+    <div class="nl-icon">📲</div>
+    <div class="nl-name">WazyFlow</div>
+  </div>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Refund Policy</a>
+    <a href="wazyflow-admin.html">Admin Panel</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 WazyFlow. All rights reserved. | Made with ❤️ for Indian Sellers</div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+let isYearly = false;
+function toggleBilling(){
+  isYearly = !isYearly;
+  const tog = document.getElementById('billing-toggle');
+  tog.classList.toggle('yearly', isYearly);
+  document.getElementById('lbl-monthly').classList.toggle('active', !isYearly);
+  document.getElementById('lbl-yearly').classList.toggle('active', isYearly);
+  const pp = document.getElementById('pro-price');
+  const ppd = document.getElementById('pro-period');
+  const ppo = document.getElementById('pro-original');
+  const pps = document.getElementById('pro-saving');
+  const ppb = document.getElementById('pro-btn');
+  if(isYearly){
+    pp.textContent = '₹2,999';
+    ppd.textContent = '/year';
+    ppo.style.display = 'block';
+    pps.textContent = '💰 You save ₹1,789 — 37% OFF!';
+    ppb.textContent = 'Get Yearly Deal →';
+    ppb.className = 'plan-btn pb-year';
+  } else {
+    pp.textContent = '₹399';
+    ppd.textContent = '/ month';
+    ppo.style.display = 'none';
+    pps.textContent = 'Billed monthly. Cancel anytime.';
+    ppb.textContent = 'Get Pro →';
+    ppb.className = 'plan-btn pb-pro';
+  }
+}
+</script>
+</body>
+</html>
